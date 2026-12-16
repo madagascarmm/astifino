@@ -1,3 +1,4 @@
+import { humano, zeroJ } from './torero.js';
 // Lógica de la lidia. Sin gráficos: se puede ejecutar en node.
 export const R = 21;
 export const BUR = [0.7, 2.27, 3.84, 5.41];
@@ -26,10 +27,12 @@ export const FOES = [
 export const MALETILLA = { id: 'maletilla', name: 'El maletilla', alias: 'de prácticas', plaza: 'Plaza de tientas', react: .58, foot: 1.0, gap: .92, arte: .5, dist: 7, ego: 1, feint: 0, lunge: .8, wind: 0, suit: 0x8f7a5c, hair: 0x3a2416, txt: '' };
 export const DIFF = { suave: { react: 1.22, foot: .9, dmg: .75, lunge: 1.2 }, normal: { react: 1, foot: 1, dmg: 1, lunge: 1 }, dura: { react: .88, foot: 1.08, dmg: 1.2, lunge: .88 } };
 
+const FUERA = new Set(['o', 'f', 'diff', 'up', 'ev', 'hist', 'rnd', 'J', 'ht', 'hb', 'red', 'practice', 'sVel', 'sGiro', 'sFza', 'windBase', 'pull', 'steer']);
 export class Sim {
   constructor(o) {
-    this.o = o; this.rnd = rng(o.seed || 1);
-    const b = o.bull, u = this.up = Object.assign({ fza: 0, vel: 0, giro: 0, sen: 0 }, o.up), d = this.diff = DIFF[o.diff || 'normal'];
+    this.o = o; this.sd = (o.seed || 1) | 0; this.ht = !!o.ht; this.hb = o.hb !== false; this.lag = 0; this.llama = -9; this.J = zeroJ();
+    this.rnd = () => { this.sd = this.sd + 0x6D2B79F5 | 0; const q = this.sd; let t = Math.imul(q ^ q >>> 15, 1 | q); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+    const b = o.bull, u = this.up = Object.assign({ fza: 0, vel: 0, giro: 0, sen: 0, tem: 0, pie: 0, val: 0, esp: 0 }, o.up), d = this.diff = DIFF[o.diff || 'normal'];
     this.sVel = b.vel * (1 + u.vel * .035); this.sGiro = b.giro * (1 + u.giro * .05); this.sFza = b.fza * (1 + u.fza * .09);
     this.practice = o.mode === 'practice';
     this.f = Object.assign({}, o.foe); this.f.react *= d.react; this.f.foot *= d.foot; this.f.lunge *= d.lunge;
@@ -41,7 +44,7 @@ export class Sim {
     this.windDir = this.rnd() * TAU; this.wind = 0; this.gust = 0;
     this.windBase = o.wind == null ? this.f.wind : o.wind;
     this.foe = { x: 0, z: 4, h: PI, st: 'hide', t: 0, side: 1, valor: 3, conf: 12, cx: 0, cz: 0, cy: 0, vx: 0, vz: 0, capote: true, goal: null, low: 1, series: 0, y: 0, spin: 0, out: false, bur: 0, cited: 0, mv: 0, pose: 'stand' };
-    this.hideAt(0); this.pic = null; this.ban = null; this.tc = 0; this.tt = 0; this.gap = 0; this.kill = null;
+    Object.assign(this.foe, { valor: this.maxV(), cape: 1, rch: 1.1, sue: 0, go: false, tem: 0, tg: 0, steps: 0, view: PI, inv: 0 }); this.hideAt(0); this.pic = null; this.ban = null; this.tc = 0; this.tt = 0; this.gap = 0; this.kill = null;
     this.setTercio(this.practice ? 3 : 1);
   }
   emit(t, d) { this.ev.push(Object.assign({ t }, d)); }
@@ -51,13 +54,14 @@ export class Sim {
     this.tercio = n; this.tt = 0; const f = this.foe;
     this.emit('tercio', { n });
     if (n === 1) {
-      f.capote = true; f.out = false; f.st = 'hide'; f.t = -1.2;
+      f.capote = true; f.out = false; f.st = 'hide'; f.t = -1.2; f.sue = 0; if (this.ht) this.hEnter(0, 5);
       const a = 1.5; this.pic = { x: Math.sin(a - 1.4) * (R - 1.9), z: Math.cos(a - 1.4) * (R - 1.9), h: a, st: 'wait', t: 0, push: 0, on: false, n: 0, fall: 0, a };
     } else if (n === 2) { f.out = true; if (f.st !== 'hide' && f.st !== 'down' && f.st !== 'air') this.flee(); if (this.pic && this.pic.st !== 'gone') this.pic.st = 'leave'; this.gap = 2.6; this.banLeft = 3; }
-    else { f.capote = false; f.out = false; f.st = 'hide'; f.t = -1.5; this.ban = null; this.faena = this.practice ? 0 : this.faena * .4; }
+    else { f.capote = false; f.out = false; f.st = 'hide'; f.t = -1.5; f.sue = 0; f.rep = []; if (this.ht) this.practice ? this.hEnter(0, 3) : this.hEnter(); this.ban = null; this.faena = this.practice ? 0 : this.faena * .4; }
   }
   flee() { const f = this.foe; let best = 0, bd = 1e9; BUR.forEach((a, i) => { const d = Math.hypot(Math.sin(a) * R - f.x, Math.cos(a) * R - f.z); if (d < bd) { bd = d; best = i; } }); f.bur = best; f.st = 'flee'; f.t = 0; }
-  step(dt, inp) {
+  step(dt, inp, J) {
+    if (J) this.J = J; J = this.J;
     if (this.over) { this.over.t += dt; this.cloth(dt); return; }
     this.time += dt; this.tt += dt;
     const b = this.bull, f = this.foe;
@@ -66,20 +70,20 @@ export class Sim {
     this.wind = this.windBase * (.35 + g * .9); const gust = this.windBase > .12 && this.windBase * g > .30 && g > .62;
     if (gust && !this.gust) this.emit('racha'); this.gust = gust ? 1 : 0;
     this.bullStep(dt, inp);
-    this.hist.push(b.x, b.z, b.h, this.time); if (this.hist.length > 4 * 400) this.hist.splice(0, 4 * 100);
+    if (!this.red) this.hist.push(b.x, b.z, b.h, this.time); if (this.hist.length > 4 * 400) this.hist.splice(0, 4 * 100);
     if (this.pic) this.picStep(dt, inp);
     if (this.ban || this.tercio === 2) this.banStep(dt);
-    if (this.kill) this.killStep(dt, inp); else this.foeStep(dt);
+    if (this.kill) this.killStep(dt, inp, J); else if (this.ht) this.hStep(dt, J); else this.foeStep(dt);
     this.cloth(dt); this.meters(dt); this.flow(dt);
     // sentido: cuanto más sabes, más lento ves el embroque
     let s = 1; const tg = f.st === 'pass' ? f : this.ban && this.ban.st === 'run' ? this.ban : null;
-    if (tg) { const L = this.local(tg), tta = L.lz / Math.max(4, b.v + (tg === f ? 0 : 5)); if (L.lz > .2 && tta < .6 && Math.abs(L.lx) < 2.6) s = 1 - (.22 + .42 * b.se / 100); }
+    if (tg) { const L = this.local(tg), tta = L.lz / Math.max(4, b.v + (tg === f ? 0 : 5)); if (L.lz > .2 && tta < .6 && Math.abs(L.lx) < 2.6) s = this.ht ? (this.hb ? .86 : .84 - .015 * this.up.tem) : 1 - (.22 + .42 * b.se / 100); }
     if (this.kill && this.kill.ph === 'go') s = 1 - .35 * b.se / 100;
     if (this.hitStop > 0) { this.hitStop -= dt; s = .22; }
     this.slow = s;
   }
   past(delay) { const h = this.hist, t = this.time - delay; for (let i = h.length - 4; i >= 0; i -= 4) if (h[i + 3] <= t) return { x: h[i], z: h[i + 1], h: h[i + 2] }; return this.bull; }
-  target() { const f = this.foe, b = this.bull; if (this.ban && (this.ban.st === 'run' || this.ban.st === 'cite')) return this.ban; if (f.st === 'hide' || f.st === 'flee' || f.st === 'down' || f.st === 'air') { if (this.pic && this.pic.st === 'stand') return this.pic; return this.ban || null; }
+  target() { const f = this.foe, b = this.bull; if (this.ban && (this.ban.st === 'run' || this.ban.st === 'cite' || this.ban.st === 'mano')) return this.ban; if (f.st === 'hide' || f.st === 'flee' || f.st === 'down' || f.st === 'air') { if (this.pic && this.pic.st === 'stand') return this.pic; return this.ban || null; }
     if (this.pic && this.pic.st === 'stand') { const a = this.local(f), c = this.local(this.pic); const ang = L => Math.abs(Math.atan2(L.lx, L.lz)); if (ang(c) < ang(a) - .15) return this.pic; } return f; }
   bullStep(dt, I) {
     const b = this.bull, fz = .72 + .28 * b.fz / 100; b.t += dt; b.tcd = Math.max(0, b.tcd - dt);
@@ -105,10 +109,10 @@ export class Sim {
       }
     } else if (b.st === 'charge') {
       tv = b.vmax; acc = 15; b.run += b.v * dt; this.stats.metros += b.v * dt;
-      turn = I.turn * rad(66) * this.sGiro * (1 - .022 * b.v);
+      turn = I.turn * rad(this.ht && this.hb ? 50 : 66) * this.sGiro * (1 - .022 * b.v);
       // el instinto: la tela tira de ti
       const tg = this.foe;
-      if (tg.st === 'pass' || tg.st === 'cite') { const dx = tg.cx - b.x, dz = tg.cz - b.z, d = Math.hypot(dx, dz), e = wrap(Math.atan2(dx, dz) - b.h); if (d < 9 && d > .8 && Math.abs(e) < 1.1) { const p = rad(40) * (1 - .85 * b.se / 100) * (this.gust ? .3 : 1); this.pull = clamp(e * 3, -p, p); b.h += this.pull * dt; } else this.pull = 0; } else this.pull = 0;
+      if (tg.st === 'pass' || tg.st === 'cite') { const dx = tg.cx - b.x, dz = tg.cz - b.z, d = Math.hypot(dx, dz), e = wrap(Math.atan2(dx, dz) - b.h); if (d < 9 && d > .8 && Math.abs(e) < 1.1) { const p = rad(40) * (1 - .85 * b.se / 100) * (this.gust ? .3 : 1) * (this.ht ? (tg.go ? .6 + .65 * tg.tem : .85) * this.suerte().tira * (1 + this.up.tem * .05) : 1); this.pull = clamp(e * 3, -p, p); b.h += this.pull * dt; } else this.pull = 0; } else this.pull = 0;
       if (I.brake && b.t > .15) { b.st = 'brake'; b.t = 0; b.al = Math.max(0, b.al - 6); this.emit('freno'); }
       else if (b.t > 2.7 || (b.passed && this.time - b.passed > .42) || (b.t > .5 && b.v < 1)) { b.st = 'recover'; b.t = 0; }
     } else if (b.st === 'brake') { tv = 0; acc = 24; turn = I.turn * rad(235) * this.sGiro; if (b.t > .5) { b.st = 'free'; b.t = 0; } }
@@ -127,7 +131,7 @@ export class Sim {
     for (const a of BUR) { const x = Math.sin(a) * (R - .75), z = Math.cos(a) * (R - .75), dx = hx - x, dz = hz - z, d = Math.hypot(dx, dz) || 1; if (d < 1.25) bump(dx / d, dz / d, 1.25 - d); }
   }
   hitTest(p) { // ¿lo tienen los pitones?
-    const b = this.bull, L = this.local(p); L.act = b.toss > .05 && b.toss < .31; const w = .38 + (L.act && Math.sign(L.lx) === b.tside ? .5 : 0);
+    const b = this.bull, L = this.local(p); L.act = b.toss > .05 && b.toss < .31; const w = .38 + (L.act && Math.sign(L.lx) === b.tside ? (this.ht ? (this.hb ? .34 : .44) : .5) : 0);
     L.hit = L.lz > .4 && L.lz < 2.05 && Math.abs(L.lx) < w && (b.v > 4 || L.act); return L;
   }
   throwMan(p, L) { const b = this.bull; p.st = 'air'; p.t = 0; p.y = .4; p.vy = 6.4 + b.v * .12; const k = b.toss > 0 ? b.tside : Math.sign(L.lx) || 1; p.ax = Math.sin(b.h) * (2 + b.v * .22) - Math.cos(b.h) * k * 1.8; p.az = Math.cos(b.h) * (2 + b.v * .22) + Math.sin(b.h) * k * 1.8; p.spin = 0; p.spinV = 7 + this.rnd() * 4; this.hitStop = .16; }
@@ -205,8 +209,8 @@ export class Sim {
     this.emit('pase', { tipo, q, link: this.link });
   }
   gore(L) {
-    const f = this.foe, b = this.bull; this.throwMan(f, L); if (this.tercio === 3 || f.valor > 2) f.valor--; f.conf = 8; f.series = 0; this.faena = Math.max(0, this.faena - 14); this.link = 0; b.passed = b.passed || this.time;
-    b.se = Math.min(100, b.se + 9); b.br = Math.min(100, b.br + 7); this.pub += 5; this.stats.cogidas++; this.emit('voltereta', { left: f.valor, x: f.x, z: f.z });
+    const f = this.foe, b = this.bull; this.throwMan(f, L); if (this.tercio === 3 || f.valor > this.maxV() - 1) f.valor--; f.conf = 8; f.series = 0; this.faena = Math.max(0, this.faena - 14); this.link = 0; b.passed = b.passed || this.time;
+    b.se = Math.min(100, b.se + (this.ht ? this.hb ? 5 : 4 : 9)); b.br = Math.min(100, b.br + 7); this.pub += 5; this.stats.cogidas++; this.emit('voltereta', { left: f.valor, x: f.x, z: f.z });
   }
   // ---------- picador ----------
   picStep(dt, I) {
@@ -233,7 +237,8 @@ export class Sim {
   // ---------- banderilleros ----------
   banStep(dt) {
     const b = this.bull; let n = this.ban;
-    if (!n || n.st === 'gone') { if (this.tercio !== 2) { this.ban = null; return; } this.gap -= dt; if (this.gap <= 0 && this.banLeft > 0) { this.banLeft--; const a = b.h + (this.rnd() - .5) * 1.1; let x = b.x + Math.sin(a) * 15, z = b.z + Math.cos(a) * 15; const r = Math.hypot(x, z), m = R - 2.2; if (r > m) { x *= m / r; z *= m / r; } if (Math.hypot(x - b.x, z - b.z) < 10) { const q = Math.hypot(b.x, b.z) || 1; x = -b.x / q * 13; z = -b.z / q * 13; } this.ban = { x, z, h: 0, st: 'cite', t: 0, side: this.rnd() < .5 ? 1 : -1, y: 0, spin: 0, v: 0, mv: 0, has: true, i: 3 - this.banLeft, pose: 'ban' }; this.emit('banCite'); } return; }
+    if (!n || n.st === 'gone') { if (this.tercio !== 2) { this.ban = null; return; } this.gap -= dt; if (this.gap <= 0 && this.banLeft > 0) { this.banLeft--; const a = b.h + (this.rnd() - .5) * 1.1; let x = b.x + Math.sin(a) * 15, z = b.z + Math.cos(a) * 15; const r = Math.hypot(x, z), m = R - 2.2; if (r > m) { x *= m / r; z *= m / r; } if (Math.hypot(x - b.x, z - b.z) < 10) { const q = Math.hypot(b.x, b.z) || 1; x = -b.x / q * 13; z = -b.z / q * 13; } this.ban = { x, z, h: 0, view: Math.atan2(b.x - x, b.z - z), st: this.ht ? 'mano' : 'cite', t: 0, side: this.rnd() < .5 ? 1 : -1, y: 0, spin: 0, v: 0, mv: 0, has: true, i: 3 - this.banLeft, pose: 'ban' }; this.emit('banCite'); } return; }
+    if (n.st === 'mano') return this.hBan(dt, this.J);
     n.t += dt; n.mv = 0; const L = this.hitTest(n), face = Math.atan2(b.x - n.x, b.z - n.z);
     const caught = () => { this.throwMan(n, L); n.has = false; b.se = Math.min(100, b.se + 7); b.br = Math.min(100, b.br + 6); this.pub += 6; this.stats.banCog++; this.emit('banCog', { x: n.x, z: n.z }); };
     if (n.st === 'cite') { n.pose = 'ban'; n.h += clamp(wrap(face - n.h), -5 * dt, 5 * dt); if (n.t > 1.5 || (b.st === 'charge' && L.d < 11)) { n.st = 'run'; n.t = 0; this.emit('banRun', { side: n.side }); } }
@@ -252,16 +257,19 @@ export class Sim {
     else if (n.st === 'down') { n.pose = 'down'; if (n.t > 1.2) { n.y = 0; n.spin = 0; n.st = 'away'; n.t = 0; } }
   }
   // ---------- la hora de la verdad ----------
-  startKill() { const f = this.foe; if (this.kill) return; this.kill = { ph: 'walk', t: 0, n: 0, wait: 0, feints: 0, early: 0 }; f.st = 'kill'; f.y = 0; f.spin = 0; if (Math.hypot(f.x, f.z) > R - 2) { f.x *= .85; f.z *= .85; } this.emit('matar'); }
-  killStep(dt, I) {
-    const k = this.kill, f = this.foe, b = this.bull; k.t += dt; f.t += dt; f.mv = 0; f.pose = 'perfil'; const press = I.tossL || I.tossR || I.press;
+  startKill() { const f = this.foe; if (this.kill) return; this.kill = { ph: 'walk', t: 0, n: 0, wait: 0, feints: 0, early: 0, head: .8, hp: this.rnd() * 6, lock: 0 }; f.st = 'kill'; f.y = 0; f.spin = 0; if (Math.hypot(f.x, f.z) > R - 2) { f.x *= .85; f.z *= .85; } this.emit('matar'); }
+  killStep(dt, I, J) {
+    const k = this.kill, f = this.foe, b = this.bull; k.t += dt; f.t += dt; f.mv = 0; f.pose = 'perfil'; k.lock = Math.max(0, (k.lock || 0) - dt); const press = this.hb && (I.tossL || I.tossR || I.press) && !k.lock; if (this.ht) f.view = wrap(Math.atan2(b.x - f.x, b.z - f.z));
+    if (!this.hb) { k.hp += dt * (1.75 + b.se * .012) * (k.ph === 'go' ? .55 : 1); k.head = .5 + .5 * Math.sin(k.hp + Math.sin(k.hp * .43) * 1.3); }
     const a = Math.atan2(f.x - b.x, f.z - b.z), face = a + PI; f.h += clamp(wrap(face - f.h), -5 * dt, 5 * dt); const D = 3.7;
     const at = d => { f.x = b.x + Math.sin(b.h) * d; f.z = b.z + Math.cos(b.h) * d; };
     if (k.ph === 'walk') { f.pose = 'stand'; const r = Math.hypot(b.x + Math.sin(b.h) * D, b.z + Math.cos(b.h) * D); if (r > R - 1.2) { b.h = wrap(b.h + 1.4 * dt); } const tx = b.x + Math.sin(b.h) * D, tz = b.z + Math.cos(b.h) * D, dx = tx - f.x, dz = tz - f.z, d = Math.hypot(dx, dz); if (d < .25 || k.t > 5) { at(D); k.ph = 'wait'; k.t = 0; k.wait = 1.1 + this.rnd() * 1.5; this.emit('perfila'); } else { const s = Math.min(d, 3.4 * dt); f.x += dx / d * s; f.z += dz / d * s; f.mv = 3; } }
+    else if (k.ph === 'wait' && this.ht) { at(D); if (press && k.t > .3) { k.lock = .85; this.emit('pronto'); b.toss = .34; b.tside = 1; } if (J.alt && k.t > .3) { k.ph = 'feint'; k.t = 0; this.emit('amago'); } else if ((J.go && k.t > .45) || k.t > 9) { k.ph = 'go'; k.t = 0; k.dur = this.f.lunge * (this.hb ? .84 : 1) * (.86 + .24 * b.fz / 100); this.emit('entra'); } }
+    else if (k.ph === 'feint' && this.ht) { f.pose = 'amago'; at(D - .35 * Math.sin(clamp(k.t / .42, 0, 1) * PI)); if (press) { k.lock = .85; this.emit('pronto'); b.toss = .34; b.tside = 1; } if (k.t > .42) { k.ph = 'wait'; k.t = .3; } }
     else if (k.ph === 'wait') { at(D); if (press && k.t > .35) { k.early++; k.lift = .35; this.emit('pronto'); k.wait = k.t + .42; b.toss = .34; b.tside = 1; } if (k.t > k.wait) { if (!k.early && k.feints < 2 && this.rnd() < this.f.feint) { k.feints++; k.ph = 'feint'; k.t = 0; this.emit('amago'); } else { k.ph = 'go'; k.t = 0; k.dur = this.f.lunge * (.82 + .3 * b.fz / 100) * (k.early ? .78 : 1); this.emit('entra'); } } }
     else if (k.ph === 'feint') { f.pose = 'amago'; at(D - .35 * Math.sin(clamp(k.t / .42, 0, 1) * PI)); if (press) { k.early++; this.emit('pronto'); b.toss = .34; b.tside = 1; k.ph = 'wait'; k.t = 0; k.wait = .4; } else if (k.t > .42) { k.ph = 'wait'; k.t = 0; k.wait = .5 + this.rnd() * 1.3; } }
-    else if (k.ph === 'go') { f.pose = 'lunge'; at(lerp(D, 1.25, clamp(k.t / k.dur, 0, 1) ** 1.5)); if (press && k.t > .04) { b.toss = .34; b.tside = this.rnd() < .5 ? 1 : -1; k.ph = 'won'; k.t = 0; this.avisos++; this.killN++; f.conf = Math.max(0, f.conf - 40); this.faena = Math.max(0, Math.min(62, this.faena - 34)); b.se = Math.min(100, b.se + 8); this.pub += 6; this.emit('pinchazo', { n: this.avisos, x: f.x, z: f.z }); this.hitStop = .12; } else if (k.t >= k.dur) { if (b.fz > 42 && !this.hurt) { this.hurt = true; b.fz -= 38; k.ph = 'won'; k.t = 0; this.avisos++; this.faena = Math.min(62, this.faena * .6); this.emit('hondo', { n: this.avisos }); } else { k.ph = 'lost'; k.t = 0; this.emit('estocada'); } } }
-    else if (k.ph === 'won') { f.pose = 'stumble'; const dx = Math.sin(b.h), dz = Math.cos(b.h); if (k.t < .7) { f.x += dx * 3 * dt; f.z += dz * 3 * dt; } if (k.t > 1.5) { this.kill = null; f.st = 'settle'; f.t = 0; f.series = 0; this.killAt = this.time + 15; if (this.practice) return; if (this.avisos >= 3) this.end('corral'); else this.emit('aviso', { n: this.avisos }); } }
+    else if (k.ph === 'go') { f.pose = 'lunge'; at(lerp(D, 1.25, clamp(k.t / k.dur, 0, 1) ** 1.5)); if (press && k.t > .04) { b.toss = .34; b.tside = this.rnd() < .5 ? 1 : -1; k.ph = 'won'; k.t = 0; this.avisos++; this.killN++; f.conf = Math.max(0, f.conf - 40); this.faena = Math.max(0, Math.min(62, this.faena - 34)); b.se = Math.min(100, b.se + 8); this.pub += 6; this.emit('pinchazo', { n: this.avisos, x: f.x, z: f.z }); this.hitStop = .12; } else if (k.t >= k.dur + this.lag) { const lim = .46 + this.up.esp * .035; if (!this.hb) { if (k.head < lim + .12) { k.q = k.head < lim ? 1 - k.head * .6 : .5; k.ph = 'lost'; k.t = 0; this.trofeo = { fa: this.faena, q: k.q }; this.emit('estocada', { q: k.q }); } else { b.toss = .34; b.tside = this.rnd() < .5 ? 1 : -1; k.ph = 'won'; k.t = 0; this.avisos++; this.killN++; this.faena = Math.max(0, this.faena - 12); b.se = Math.min(100, b.se + 5); this.emit('pinchazo', { n: this.avisos, x: f.x, z: f.z, yo: 1 }); this.hitStop = .12; } } else if (b.fz > 42 && !this.hurt) { this.hurt = true; b.fz -= 38; k.ph = 'won'; k.t = 0; this.avisos++; this.faena = Math.min(62, this.faena * .6); this.emit('hondo', { n: this.avisos }); } else { k.ph = 'lost'; k.t = 0; this.trofeo = { fa: this.faena, q: .85 }; this.emit('estocada'); } } }
+    else if (k.ph === 'won') { f.pose = 'stumble'; const dx = Math.sin(b.h), dz = Math.cos(b.h); if (k.t < .7) { f.x += dx * 3 * dt; f.z += dz * 3 * dt; } if (k.t > 1.5) { this.kill = null; f.st = 'settle'; f.t = 0; f.series = 0; f.inv = 1.2; this.killAt = this.time + (this.ht ? 20 : 15); if (this.practice) return; if (this.avisos >= 3) this.end('corral'); else this.emit('aviso', { n: this.avisos }); } }
     else if (k.ph === 'lost') { f.pose = 'perfil'; b.down = Math.min(1, (b.down || 0) + dt * .8); if (k.t > 1.3) this.end('espada'); }
   }
   // ---------- tela ----------
@@ -269,32 +277,37 @@ export class Sim {
     const f = this.foe, b = this.bull, px = f.cx, pz = f.cz; let tx, tz, ty = 0, k = 12;
     if (f.st === 'cite' || f.st === 'pass') {
       const ux = f.x - b.x, uz = f.z - b.z, d = Math.hypot(ux, uz) || 1; let fx = ux / d, fz = uz / d; if (f.st === 'pass') { fx = Math.sin(b.h); fz = Math.cos(b.h); }
-      const rx = -fz, rz = fx, L = this.local(f); let a = -.55, s = 1.02;
-      if (f.st === 'pass') { const lz = f.crossed ? -2 : L.lz; a = clamp(2.3 - (f.crossed ? L.lz : lz), -.55, 1.9); if (f.crossed) a = 1.9; s = 1.14; k = 20; if (a > .6 && f.remate) ty = clamp((a - .6) / 1.2, 0, 1) * .9; if (f.crossed) ty = Math.max(ty, .35); }
+      const rx = -fz, rz = fx, L = this.local(f); let a = this.ht && Math.abs(f.cape) < .35 ? -.75 : -.55, s = this.ht ? f.rch * .95 : 1.02;
+      if (f.st === 'pass') { const lz = f.crossed ? -2 : L.lz; a = clamp(2.3 - (f.crossed ? L.lz : lz), -.55, 1.9); if (f.crossed) a = 1.9; s = 1.14; k = 20; if (this.ht) { s = f.rch; k = 26; if (!f.go) a = -.5; }  if (a > .6 && (f.remate || this.ht && this.suerte().alto)) ty = clamp((a - .6) / 1.2, 0, 1) * .9; if (f.crossed && (!this.ht || f.go)) ty = Math.max(ty, .35); }
       else { const w = Math.max(0, Math.sin((f.t - f.cited) * 9)) * Math.exp(-(f.t - f.cited) * 1.6); a -= w * .5; ty = w * .12; }
       tx = f.x + rx * f.side * s + fx * a; tz = f.z + rz * f.side * s + fz * a;
     } else { const s = Math.sin(f.h), c = Math.cos(f.h); let lz = .25, lx = .62; ty = .05; if (f.st === 'kill') { const g = this.kill && (this.kill.ph === 'go' || this.kill.ph === 'won'); lz = g ? .9 : .5; lx = g ? -.7 : -.3; ty = g ? -.15 : 0; k = 16; } if (f.pose === 'desplante') { lx = .75; lz = -.2; } tx = f.x + s * lz - c * lx; tz = f.z + c * lz + s * lx; }
     if (this.gust) { tx += Math.sin(this.windDir) * this.wind * .8; tz += Math.cos(this.windDir) * this.wind * .8; ty += this.wind * .25; }
     const q = 1 - Math.exp(-k * dt); f.cx += (tx - f.cx) * q; f.cz += (tz - f.cz) * q; f.cy += (ty - f.cy) * q; f.vx = (f.cx - px) / (dt || 1); f.vz = (f.cz - pz) / (dt || 1);
   }
-  need() { const i = FOES.indexOf(this.o.foe); return 48 + Math.max(0, i) * 5; }
+  maxV() { return this.ht && this.hb ? 4 : 3; }
+  need() { const i = this.o.n != null ? this.o.n : FOES.indexOf(this.o.foe); return 48 + Math.max(0, i) * 5; }
   meters(dt) {
     const b = this.bull, f = this.foe; const active = f.st === 'cite' || (this.tercio === 1 && this.pic && this.pic.st === 'stand');
-    if (b.idle > 5.5 && active && !this.kill && !this.practice) { b.br = Math.max(0, b.br - 2.1 * dt); this.pub = Math.max(0, this.pub - 1.6 * dt); if (!this.pitos) { this.pitos = true; this.emit('pitos'); } } else if (b.idle < 1) this.pitos = false;
+    if (b.idle > 5.5 && active && this.hb && !this.kill && !this.practice) { b.br = Math.max(0, b.br - 2.1 * dt); this.pub = Math.max(0, this.pub - 1.6 * dt); if (!this.pitos) { this.pitos = true; this.emit('pitos'); } } else if (b.idle < 1) this.pitos = false;
     this.pub = clamp(this.pub - .12 * dt, 0, 100); this.faena = clamp(this.faena, 0, 100);
   }
   flow(dt) {
     const b = this.bull, f = this.foe, p = this.pic;
-    if (this.practice) { b.fz = Math.max(b.fz, 60); f.valor = 3; return; }
+    if (this.practice) { b.fz = Math.max(b.fz, 60); f.valor = this.maxV(); return; }
     if (this.tercio === 1) { if (p && ((p.n >= 2 && p.t > 1.2 && b.st !== 'push') || (p.st === 'fallen' && p.t > 2.4) || p.st === 'leave') || (this.tt > 95 && b.st !== 'push')) this.setTercio(2); }
     else if (this.tercio === 2) { if (this.banLeft <= 0 && (!this.ban || this.ban.st === 'gone')) this.setTercio(3); }
     else if (!this.kill) {
-      const ok = f.st === 'cite' || f.st === 'settle' || f.st === 'walk';
-      if (!this.petition && b.br >= 99 && this.pub >= 70 && this.faena >= this.need()) { this.petition = .01; this.petCh = 0; this.emit('peticion'); }
+      const ok = f.st === 'cite' || f.st === 'settle' || f.st === 'walk' || (this.ht && f.st === 'hide');
+      if (!this.petition && b.br >= 99 && this.pub >= (this.ht ? 94 : 70) && this.faena >= (this.ht ? 97 : this.need())) { this.petition = .01; this.petCh = 0; this.emit('peticion'); }
       if (this.petition) { this.petition += dt; if (b.br < 82) { this.petition = 0; this.emit('petFin'); } else if (this.petition > 11 && this.petCh >= 3) this.end('indulto'); }
       else if (this.tt > 210) this.end('corral');
-      else if (ok && b.st !== 'charge' && this.time > (this.killAt || 0) && (this.faena >= 100 || b.fz <= 4 || this.tt > 135)) this.startKill();
+      else if (ok && b.st !== 'charge' && this.time > (this.killAt || 0) && ((this.faena >= 100 && !this.ht) || (b.fz <= 4 && !this.ht) || this.tt > 135)) this.startKill();
     }
   }
+  // estado plano para jugar en red
+  foto() { const q = {}; for (const k of Object.keys(this)) if (!FUERA.has(k)) q[k] = this[k]; return JSON.parse(JSON.stringify(q, (k, v) => typeof v === 'number' && k !== 'sd' ? Math.round(v * 1e4) / 1e4 : v)); }
+  pon(q) { for (const k of Object.keys(this)) if (!FUERA.has(k) && !(k in q)) this[k] = undefined; for (const k in q) { const v = q[k], w = this[k]; if (v && w && typeof v === 'object' && !Array.isArray(v)) { for (const j in w) if (!(j in v)) delete w[j]; Object.assign(w, v); } else this[k] = v; } }
   end(r) { if (this.over) return; this.over = { r, t: 0 }; this.kill = null; this.slow = 1; this.emit('fin', { r }); }
 }
+Object.assign(Sim.prototype, humano);

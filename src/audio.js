@@ -28,6 +28,7 @@ export class Audio {
   wood() { this.noise(420, 1.4, 1, .14); this.tone('triangle', 170, 70, .6, .16); this.noise(1600, 1.2, .3, .09, 'bandpass', .03); }
   tela() { this.noise(1700, .7, .12, .24, 'bandpass', 0, 600); } click() { this.tone('triangle', 520, 780, .08, .06); } ping() { this.tone('triangle', 1900, 1250, .16, .5); this.tone('sine', 2850, 2300, .08, .7); }
   brass(n, t, d, v = .12, dst) { const f = mid(n); this.tone('sawtooth', f, f * 1.001, v, d, t, dst, .03, 1700); this.tone('square', f * 1.004, f * 1.004, v * .35, d, t, dst, .04, 1100); }
+  eh() { this.chorus('e', 'e', .26, .3, 2); setTimeout(() => this.chorus('o', 'o', .3, .26, 2), 200); }
   clarin() { const s = [[64, 0, .2], [69, .22, .2], [72, .44, .2], [76, .66, .6], [74, 1.3, .18], [76, 1.5, .18], [77, 1.7, .34], [76, 2.06, 1.2]]; for (const [n, t, d] of s) { this.brass(n, t, d, .13); this.brass(n - 5, t + .01, d, .05); } for (let i = 0; i < 8; i++) this.noise(220, 1, .22, .1, 'lowpass', 2.06 + i * .07); }
   fanfare(ok) { const s = ok ? [[69, 0], [73, .16], [76, .32], [81, .5], [76, .9], [81, 1.1]] : [[69, 0], [68, .3], [65, .6], [64, 1]]; s.forEach(([n, t], i) => { const d = i === s.length - 1 ? 1.4 : .26; this.brass(n, t, d, .12); this.brass(n - 4, t, d, .06); }); }
   // pasodoble propio: compás de 2/4, cadencia andaluza

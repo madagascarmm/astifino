@@ -34,8 +34,8 @@ const COATS = {
   nubarron: { c: (o, n, y) => o.set(0x8d8c92).lerp(new T.Color(0x26242a), max(0, min(1, (n - .42) * 3 + (1.05 - y) * .7))), leg: 0x1c1a1e, rim: [0xffd0a0, .15], hair: 0x1c1a1e },
   requeson: { c: (o, n, y) => o.set(0xd4b98c).lerp(new T.Color(0x9a7a50), max(0, min(1, (1.05 - y) * .9 + (n - .5) * .5))), leg: 0x7a5d3c, rim: [0xfff0d0, .14], hair: 0xa8865a },
 };
-export function makeBull(id) {
-  const C = COATS[id] || COATS.astifino, k = { nubarron: 1.07, jaramago: .95 }[id] || 1;
+export function makeBull(id, kg) {
+  const C = COATS[id] || COATS.astifino, k = kg ? 1 + (kg - 518) / 1150 : 1;
   const coat = (x, y, z, o) => { C.c(o, noise(x * 7 + 9, y * 7, z * 5 + 3), y); return o; };
   const m = std({ vertexColors: true, roughness: .5 }, [C.rim[0], C.rim[1], 3.4]), mk = std({ vertexColors: true, roughness: .5 }, [0xffe0b0, .2]);
   const root = new T.Group(), body = grp(root); body.scale.setScalar(k);
@@ -70,7 +70,7 @@ export function makeBull(id) {
   const tail = []; let tp = grp(body, 0, 1.22, -1.16); tp.rotation.x = .25; for (let i = 0; i < 6; i++) { tail.push(tp); const L = .15, g = limb(i < 5 ? [[0, .03 - i * .003], [L, .028 - i * .003]] : [[0, .02], [.07, .05], [.2, .035], [.27, .004]], { nr: 7, color: i < 5 ? C.leg : C.hair }); mesh(g, m, tp); tp = grp(tp, 0, -L, 0); }
   // palitos de colores
   const sticks = []; for (let i = 0; i < 8; i++) { const g = grp(body, (i % 2 ? 1 : -1) * (.07 + (i >> 1) * .035), 1.5 - (i >> 1) * .02, .45 - (i >> 1) * .13); g.rotation.set(-.9 - (i % 3) * .12, 0, (i % 2 ? -1 : 1) * .5); const st = stick(i >> 1); g.add(st); g.visible = false; sticks.push(g); }
-  return { root, body, neck, head, legs, tail, sticks, mat: m, k, ph: 0, tv: 0 };
+  return { root, body, neck, head, legs, tail, sticks, mat: m, eye, k, ph: 0, tv: 0 };
 }
 const PAPER = [[0xe5127d, 0xffd23e], [0x1f9bb8, 0xfff4dc], [0xffd23e, 0xd8442a], [0x58a84a, 0xfff4dc]];
 export function stick(i = 0) { const c = PAPER[i % 4], gs = []; const rod = new T.CylinderGeometry(.011, .011, .66, 6); rod.translate(0, .33, 0); gs.push(paint(rod, 0xd9b98a)); for (let k = 0; k < 8; k++) { const r = new T.ConeGeometry(.034, .075, 8, 1, true); r.translate(0, .16 + k * .058, 0); gs.push(paint(r, c[k % 2])); } const g = mergeGeometries(gs.map(x => x.toNonIndexed())); const m = new T.Mesh(g, stick.m || (stick.m = std({ vertexColors: true, side: T.DoubleSide }))); m.castShadow = true; return m; }
@@ -95,7 +95,7 @@ export function makeMan({ suit = 0x2f9e8f, hair = 0x1a0f0a, skin = 0xd9a07a, kin
   mesh(loft([[0, .01, .035, .045, .03], [.04, .005, .062, .078, .06], [.1, 0, .078, .085, .085], [.17, 0, .08, .085, .092], [.23, -.005, .06, .066, .075], [.255, -.01, .02, .02, .03]], { n: 4, nr: 16 }).rotateX(-PI / 2), msk, head);
   const nose = new T.ConeGeometry(.013, .045, 6); nose.rotateX(-.35); mesh(nose, msk, head, 0, .105, .092, false); for (const s of [-1, 1]) { mesh(new T.SphereGeometry(.0105, 8, 6), mbk, head, s * .03, .132, .079, false); const b = mesh(new T.BoxGeometry(.032, .007, .01), mh, head, s * .031, .154, .081, false); b.rotation.z = s * .12; head['brow' + (s > 0 ? 'L' : 'R')] = b; mesh(new T.SphereGeometry(.018, 8, 6), msk, head, s * .08, .115, 0, false); }
   const mouth = mesh(new T.BoxGeometry(.034, .006, .008), std({ color: 0x8a3a30 }), head, 0, .062, .078, false);
-  const cap = new T.SphereGeometry(.1, 18, 12, 0, PI * 2, 0, PI * .56); cap.scale(.93, 1, 1.04); const hr = mesh(cap, mh, head, 0, .163, -.012); hr.rotation.x = -.42;
+  const cap = new T.SphereGeometry(.1, 18, 12, 0, PI * 2, 0, PI * .56); cap.scale(.93, 1, 1.04); const hr = mesh(cap, mh, head, 0, .163, -.012); hr.rotation.x = -.3;
   const hat = grp(head, 0, .215, -.005); if (kind === 'picador') { mesh(new T.CylinderGeometry(.2, .2, .016, 24), std({ color: 0xd9c294 }), hat, 0, .01, 0); mesh(new T.SphereGeometry(.095, 16, 8, 0, PI * 2, 0, PI / 2), std({ color: 0xd9c294 }), hat, 0, .015, 0); mesh(new T.SphereGeometry(.03, 8, 6), mbk, hat, .1, .06, 0); } else if (plain) { const g = new T.SphereGeometry(.1, 14, 8, 0, PI * 2, 0, PI * .5); g.scale(1.05, .5, 1.15); mesh(g, std({ color: 0x5b5046 }), hat, 0, .0, .015); } else { const g = new T.CylinderGeometry(.088, .097, .075, 18); g.scale(1, 1, 1.06); mesh(g, mbk, hat, 0, .02, 0); for (const s of [-1, 1]) { const e = new T.SphereGeometry(.036, 10, 8); e.scale(1.15, .95, 1.1); mesh(e, mbk, hat, s * .104, .012, 0); } mesh(new T.SphereGeometry(.022, 8, 6), mbk, head, 0, .07, -.1); }
   const arms = []; for (const s of [1, -1]) { // s=1: izquierda (+x)
     const sh = V(s * .19, .47, 0), up = grp(lift), lo = grp(lift); mesh(limb([[-.02, .058], [.06, .062], [.18, .05], [.28, .042]], { nr: 10 }), mj, up); if (!plain) { const h = new T.SphereGeometry(.078, 12, 8); h.scale(1.05, .62, 1.1); mesh(h, mg, up, 0, .015, 0); for (let i = -2; i <= 2; i++) mesh(new T.SphereGeometry(.014, 6, 5), mg, up, s * .055, -.04, i * .026, false); }
