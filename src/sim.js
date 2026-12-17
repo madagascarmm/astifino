@@ -17,16 +17,17 @@ export const BULLS = [
 ];
 // react: lo que tarda en leerte. foot: lo rápido que quita el cuerpo. gap: lo cerca que se pasa al toro.
 export const FOES = [
-  { id: 'pardillo', read: 0, name: 'Nicasio Pardillo', alias: 'Pardillito', plaza: 'Portátil de Valdehigos', react: .46, foot: 1.5, gap: 1.0, arte: .85, dist: 7.5, ego: 1, feint: .15, lunge: .66, wind: .15, suit: 0x2f9e8f, hair: 0x2a1a12, txt: 'Debuta con caballos y le tiemblan las medias. Reacciona tarde.' },
-  { id: 'candiles', read: 0.2, name: 'Paco Candiles', alias: 'Candilejo', plaza: 'Plaza de Almendralón', react: .42, foot: 1.75, gap: 1.06, arte: 1, dist: 7, ego: 1.7, feint: .3, lunge: .6, wind: .3, suit: 0xd8573c, hair: 0x15100e, txt: 'Torea para el tendido. En cuanto le aplauden, te da la espalda.' },
-  { id: 'notario', read: 0.55, name: 'Fermín Oropel', alias: 'El Notario', plaza: 'Plaza de Montearroz', react: .35, foot: 2.1, gap: 1.22, arte: .92, dist: 8, ego: .6, feint: .45, lunge: .56, wind: .2, suit: 0x6b7f94, hair: 0x4a4038, txt: 'Frío y correcto. No se fía nunca y no deja el cuerpo a la vista.' },
-  { id: 'centella', read: 0.55, name: 'Lázaro Centella', alias: 'Centellita', plaza: 'Plaza de Puerto Claro', react: .31, foot: 2.35, gap: 1.06, arte: 1.2, dist: 6, ego: 1.5, feint: .5, lunge: .52, wind: .75, suit: 0x8a3fb0, hair: 0x1a0f0a, txt: 'Se pasa los pitones por la faja. En esta plaza sopla el viento.' },
-  { id: 'mudo', read: 0.75, name: 'Eusebio Callado', alias: 'El Mudo', plaza: 'Plaza de Ciudad Vieja', react: .29, foot: 2.5, gap: 1.15, arte: 1.15, dist: 8.5, ego: .8, feint: .6, lunge: .49, wind: .35, suit: 0x24406e, hair: 0x6e6660, txt: 'Cita de lejos y no dice ni mu. Cambia la tela de mano sin avisar.' },
-  { id: 'luna', read: 0.95, name: 'Baltasar Luna', alias: 'Maestro Luna', plaza: 'Monumental del Reino', react: .25, foot: 2.8, gap: 1.14, arte: 1.3, dist: 7.5, ego: 1.05, feint: .7, lunge: .46, wind: .45, suit: 0xf0e6d2, hair: 0x8c8780, txt: 'Veinte años mandando. Si lo coges a él, te ponen una calle.' },
+  { id: 'pardillo', read: .15, name: 'Nicasio Pardillo', alias: 'Pardillito', plaza: 'Portátil de Valdehigos', zafa: .25, react: .39, foot: 1.95, gap: 1.06, arte: .85, dist: 7.5, ego: 1, feint: .25, lunge: .58, wind: .15, suit: 0x2f9e8f, hair: 0x2a1a12, txt: 'Debuta con caballos y le tiemblan las medias. Reacciona tarde.' },
+  { id: 'candiles', read: .35, name: 'Paco Candiles', alias: 'Candilejo', plaza: 'Plaza de Almendralón', zafa: .4, react: .34, foot: 2.3, gap: 1.1, arte: 1, dist: 7, ego: 1.7, feint: .4, lunge: .54, wind: .3, suit: 0xd8573c, hair: 0x15100e, txt: 'Torea para el tendido. En cuanto le aplauden, te da la espalda.' },
+  { id: 'notario', read: 0.55, name: 'Fermín Oropel', alias: 'El Notario', plaza: 'Plaza de Montearroz', zafa: .6, react: .29, foot: 2.65, gap: 1.22, arte: .92, dist: 8, ego: .6, feint: .5, lunge: .5, wind: .2, suit: 0x6b7f94, hair: 0x4a4038, txt: 'Frío y correcto. No se fía nunca y no deja el cuerpo a la vista.' },
+  { id: 'centella', read: 0.55, name: 'Lázaro Centella', alias: 'Centellita', plaza: 'Plaza de Puerto Claro', zafa: .7, react: .27, foot: 2.75, gap: 1.1, arte: 1.2, dist: 6, ego: 1.5, feint: .55, lunge: .47, wind: .75, suit: 0x8a3fb0, hair: 0x1a0f0a, txt: 'Se pasa los pitones por la faja. En esta plaza sopla el viento.' },
+  { id: 'mudo', read: 0.75, name: 'Eusebio Callado', alias: 'El Mudo', plaza: 'Plaza de Ciudad Vieja', zafa: .85, react: .23, foot: 3.1, gap: 1.18, arte: 1.15, dist: 8.5, ego: .8, feint: .65, lunge: .44, wind: .35, suit: 0x24406e, hair: 0x6e6660, txt: 'Cita de lejos y no dice ni mu. Cambia la tela de mano sin avisar.' },
+  { id: 'luna', read: 0.95, name: 'Baltasar Luna', alias: 'Maestro Luna', plaza: 'Monumental del Reino', zafa: 1, react: .2, foot: 3.25, gap: 1.18, arte: 1.3, dist: 7.5, ego: 1.05, feint: .75, lunge: .41, wind: .45, suit: 0xf0e6d2, hair: 0x8c8780, txt: 'Veinte años mandando. Si lo coges a él, te ponen una calle.' },
 ];
-export const MALETILLA = { id: 'maletilla', name: 'El maletilla', alias: 'de prácticas', plaza: 'Plaza de tientas', react: .58, foot: 1.0, gap: .92, arte: .5, dist: 7, ego: 1, feint: 0, lunge: .8, wind: 0, suit: 0x8f7a5c, hair: 0x3a2416, txt: '' };
-export const DIFF = { suave: { react: 1.22, foot: .9, dmg: .75, lunge: 1.2 }, normal: { react: 1, foot: 1, dmg: 1, lunge: 1 }, dura: { react: .88, foot: 1.08, dmg: 1.2, lunge: .88 } };
+export const MALETILLA = { id: 'maletilla', name: 'El maletilla', alias: 'de prácticas', plaza: 'Plaza de tientas', zafa: .1, react: .55, foot: 1.1, gap: .94, arte: .5, dist: 7, ego: 1, feint: 0, lunge: .8, wind: 0, suit: 0x8f7a5c, hair: 0x3a2416, txt: '' };
+export const DIFF = { suave: { react: 1.3, foot: .82, zafa: .6, dmg: .75, lunge: 1.2 }, normal: { react: 1, foot: 1, zafa: 1, dmg: 1, lunge: 1 }, dura: { react: .84, foot: 1.12, zafa: 1.25, dmg: 1.2, lunge: .88 } };
 
+const F0 = v => v == null ? .5 : v;
 const FUERA = new Set(['o', 'f', 'diff', 'up', 'ev', 'hist', 'rnd', 'J', 'ht', 'hb', 'red', 'practice', 'sVel', 'sGiro', 'sFza', 'windBase', 'pull', 'steer']);
 export class Sim {
   constructor(o) {
@@ -35,7 +36,7 @@ export class Sim {
     const b = o.bull, u = this.up = Object.assign({ fza: 0, vel: 0, giro: 0, sen: 0, tem: 0, pie: 0, val: 0, esp: 0 }, o.up), d = this.diff = DIFF[o.diff || 'normal'];
     this.sVel = b.vel * (1 + u.vel * .035); this.sGiro = b.giro * (1 + u.giro * .05); this.sFza = b.fza * (1 + u.fza * .09);
     this.practice = o.mode === 'practice';
-    this.f = Object.assign({}, o.foe); this.f.react *= d.react; this.f.foot *= d.foot; this.f.lunge *= d.lunge;
+    this.f = Object.assign({}, o.foe); this.f.react *= d.react; this.f.foot *= d.foot; this.f.lunge *= d.lunge; this.f.zafa = Math.min(1.15, F0(this.f.zafa) * d.zafa);
     this.time = 0; this.ev = []; this.over = null; this.slow = 1; this.hist = [];
     this.bull = { x: 0, z: -R + 2.5, h: 0, v: 0, st: 'free', t: 0, pow: 0, vmax: 0, toss: 0, tside: 0, tcd: 0, al: 100, fz: 100, br: 28, se: clamp(b.sen + u.sen * 6, 0, 90), idle: 0, run: 0, sticks: 0, shake: 0, passed: 0 };
     this.pub = 20; this.faena = 0; this.avisos = 0; this.pass = 0; this.link = 0; this.lastPass = -9; this.tossN = 0; this.banN = 0; this.puyas = 0;
@@ -109,10 +110,10 @@ export class Sim {
       }
     } else if (b.st === 'charge') {
       tv = b.vmax; acc = 15; b.run += b.v * dt; this.stats.metros += b.v * dt;
-      turn = I.turn * rad(this.ht && this.hb ? 50 : 66) * this.sGiro * (1 - .022 * b.v);
+      turn = I.turn * rad(this.ht ? (this.hb ? 50 : 66) : 61) * this.sGiro * (1 - .022 * b.v);
       // el instinto: la tela tira de ti
       const tg = this.foe;
-      if (tg.st === 'pass' || tg.st === 'cite') { const dx = tg.cx - b.x, dz = tg.cz - b.z, d = Math.hypot(dx, dz), e = wrap(Math.atan2(dx, dz) - b.h); if (d < 9 && d > .8 && Math.abs(e) < 1.1) { const p = rad(40) * (1 - .85 * b.se / 100) * (this.gust ? .3 : 1) * (this.ht ? (tg.go ? .6 + .65 * tg.tem : .85) * this.suerte().tira * (1 + this.up.tem * .05) : 1); this.pull = clamp(e * 3, -p, p); b.h += this.pull * dt; } else this.pull = 0; } else this.pull = 0;
+      if (tg.st === 'pass' || tg.st === 'cite' || tg.st === 'zafa') { const dx = tg.cx - b.x, dz = tg.cz - b.z, d = Math.hypot(dx, dz), e = wrap(Math.atan2(dx, dz) - b.h); if (d < 9 && d > .8 && Math.abs(e) < 1.1) { const p = rad(40) * (1 - .85 * b.se / 100) * (this.gust ? .3 : 1) * (this.ht ? (tg.go ? .6 + .65 * tg.tem : .85) * this.suerte().tira * (1 + this.up.tem * .05) : 1); this.pull = clamp(e * 3, -p, p); b.h += this.pull * dt; } else this.pull = 0; } else this.pull = 0;
       if (I.brake && b.t > .15) { b.st = 'brake'; b.t = 0; b.al = Math.max(0, b.al - 6); this.emit('freno'); }
       else if (b.t > 2.7 || (b.passed && this.time - b.passed > .42) || (b.t > .5 && b.v < 1)) { b.st = 'recover'; b.t = 0; }
     } else if (b.st === 'brake') { tv = 0; acc = 24; turn = I.turn * rad(235) * this.sGiro; if (b.t > .5) { b.st = 'free'; b.t = 0; } }
@@ -131,7 +132,7 @@ export class Sim {
     for (const a of BUR) { const x = Math.sin(a) * (R - .75), z = Math.cos(a) * (R - .75), dx = hx - x, dz = hz - z, d = Math.hypot(dx, dz) || 1; if (d < 1.25) bump(dx / d, dz / d, 1.25 - d); }
   }
   hitTest(p) { // ¿lo tienen los pitones?
-    const b = this.bull, L = this.local(p); L.act = b.toss > .05 && b.toss < .31; const w = .38 + (L.act && Math.sign(L.lx) === b.tside ? (this.ht ? (this.hb ? .34 : .44) : .5) : 0);
+    const b = this.bull, L = this.local(p); L.act = b.toss > .05 && b.toss < .31; const w = .38 + (L.act && Math.sign(L.lx) === b.tside ? (this.ht ? (this.hb ? .34 : .44) : .46) : 0);
     L.hit = L.lz > .4 && L.lz < 2.05 && Math.abs(L.lx) < w && (b.v > 4 || L.act); return L;
   }
   throwMan(p, L) { const b = this.bull; p.st = 'air'; p.t = 0; p.y = .4; p.vy = 6.4 + b.v * .12; const k = b.toss > 0 ? b.tside : Math.sign(L.lx) || 1; p.ax = Math.sin(b.h) * (2 + b.v * .22) - Math.cos(b.h) * k * 1.8; p.az = Math.cos(b.h) * (2 + b.v * .22) + Math.sin(b.h) * k * 1.8; p.spin = 0; p.spinV = 7 + this.rnd() * 4; this.hitStop = .16; }
@@ -149,8 +150,15 @@ export class Sim {
     f.rE = this.f.react * (.92 + this.rnd() * .16) + (ready ? 0 : .1) + (this.gust ? .12 : 0) + (f.desp ? .3 : 0);
     f.fE = this.f.foot * (1 - .4 * c) * (f.desp ? .45 : 1); f.gE = this.f.gap * (1 - .2 * c);
     f.remate = f.series >= 3 && this.rnd() < .5 || f.series >= 5;
+    const q = clamp((6 - L.d) / 4, 0, 1) * (f.desp ? 0 : 1), z = F0(this.f.zafa); f.rE *= 1 - (.35 + .25 * z) * q; f.fE *= 1 + (.7 + .5 * z) * q; f.salta = this.rnd() < .12 + .6 * z && !f.desp; f.hop = 0;
     if (!ready) { const l = L.lx; f.side = l > 0 ? -1 : 1; }
     f.willSwap = ready && this.f.id === 'mudo' || ready && this.rnd() < .12 ? this.rnd() < .5 : false;
+  }
+  // Con el toro encima no se queda quieto: hacia atrás y hacia el lado, sin darle la espalda.
+  ganaTerreno(dt, L, v) {
+    const f = this.foe, b = this.bull, ux = (f.x - b.x) / (L.d || 1), uz = (f.z - b.z) / (L.d || 1), rx = -Math.cos(b.h), rz = Math.sin(b.h); if (!f.lado || f.t < .05) f.lado = Math.abs(L.lx) > .25 ? Math.sign(L.lx) : -f.side;
+    const la = L.lz > -.5 ? clamp(1.5 - Math.abs(L.lx) / 3, .25, 1.2) : .3; let x = ux * .85 + rx * f.lado * la, z = uz * .85 + rz * f.lado * la; const r = Math.hypot(f.x, f.z) || 1, nx = f.x / r, nz = f.z / r, out = x * nx + z * nz, w = clamp((r - (R - 6)) / 3.5, 0, 1);
+    if (out > 0 && w > 0) { x -= nx * out * w * 1.15; z -= nz * out * w * 1.15; const tx = -nz, tz = nx, s = Math.sign(x * tx + z * tz) || 1; x += tx * s * w * .8; z += tz * s * w * .8; } const d = Math.hypot(x, z) || 1; f.x += x / d * v * dt; f.z += z / d * v * dt; f.mv = v;
   }
   foeStep(dt) {
     const f = this.foe, b = this.bull, F = this.f; f.t += dt; f.mv = 0; f.pose = 'stand';
@@ -158,7 +166,10 @@ export class Sim {
     const turnTo = (a, r = 7) => { f.h += clamp(wrap(a - f.h), -r * dt, r * dt); };
     const go = (x, z, sp) => { const dx = x - f.x, dz = z - f.z, d = Math.hypot(dx, dz); if (d < .12) return true; const s = Math.min(d, sp * dt); f.x += dx / d * s; f.z += dz / d * s; f.mv = sp; return d < .3; };
     const threat = charging && L.lz > .6 && L.lz < 13 && Math.abs(L.lx) < 1.2 + L.lz * .32;
+    const z0 = F0(F.zafa), cerca = 3.3 + 1.5 * z0, vz = 3.5 + 1.5 * z0, apura = !charging && b.st !== 'push' && b.st !== 'stun' && L.d < cerca + (b.st === 'scrape' ? .9 : 0) && (L.lz > -.6 || L.d < 2) && (b.st === 'scrape' || b.v > .8 || b.toss > 0 || L.d < 2.7);
+    if (apura && (f.st === 'walk' || f.st === 'cite' || (f.st === 'settle' && f.t > .12))) { f.st = 'zafa'; f.t = 0; f.lado = 0; this.emit('zafa'); }
     switch (f.st) {
+      case 'zafa': f.pose = 'cite'; turnTo(face, 10); if (threat) { this.beginPass(L.d > 3 + (1 - z0)); break; } this.ganaTerreno(dt, L, vz * (b.toss > 0 && L.d < 2.6 ? 1.35 : 1)); { const H = this.hitTest(f); if (H.hit) { this.gore(H); break; } } if ((L.d > cerca + 1.3 && f.t > .25) || (L.lz < -1.2 && L.d > 2.4) || f.t > 3.2) { f.st = 'cite'; f.t = .8; f.cited = 0; f.side = L.lx > 0 ? -1 : 1; } break;
       case 'hide': f.pose = 'hide'; turnTo(Math.atan2(-f.x, -f.z)); if (!f.out && f.t > 3 && L.d <= 4.5) { this.hideAt((f.bur + 2) % 4); f.t = .5; } if (!f.out && f.t > 2.2 && this.tt > 1.2 && L.d > 4.5) { f.st = 'walk'; f.t = 0; f.y = 0; const a = BUR[f.bur]; f.x = Math.sin(a + .085) * (R - .6); f.z = Math.cos(a + .085) * (R - .6); this.pickGoal(); } break;
       case 'flee': { const a = BUR[f.bur]; f.pose = 'run'; f.h = Math.atan2(Math.sin(a) * R - f.x, Math.cos(a) * R - f.z); if (go(Math.sin(a) * (R + .4), Math.cos(a) * (R + .4), 5.6)) { this.hideAt(f.bur); f.st = 'hide'; f.t = 0; } break; }
       case 'walk': turnTo(L.d < 9 ? face : Math.atan2(f.goal.x - f.x, f.goal.z - f.z)); if (threat) { this.beginPass(false); break; }
@@ -185,9 +196,10 @@ export class Sim {
     const rx = -Math.cos(b.h), rz = Math.sin(b.h), tta = L.lz / Math.max(3, b.v);
     const P = this.past(f.rE), P2 = this.past(f.rE + .07), w = wrap(P.h - P2.h) / .07, lp0 = this.local(f, P).lx, lp1 = lp0 + (this.f.read || 0) * .5 * w * b.v * clamp(tta, 0, .6) * clamp(tta + f.rE, 0, .9), lp = -lp1 * f.side < -lp0 * f.side ? lp1 : lp0; // lo que él cree que vas a hacer
     if (!f.crossed) {
-      if (!f.changed && f.ready && tta > .5 && (lp0 * f.side > .35 || (f.willSwap && tta > .8 && tta < 1.05))) { f.side = -f.side; f.changed = true; this.emit('cambio'); }
+      if (!f.changed && f.ready && tta > .5 && (lp0 * f.side > .35 || (f.willSwap && tta > .8 && tta < 1.05))) { f.side = -f.side; f.changed = true; f.fE *= 1.5; this.emit('cambio'); }
       const clear = -lp * f.side; // separación del cuerpo respecto a tu línea
       if (tta < 1.15 && L.lz > -.3 && clear < f.gE) { const v = clamp((f.gE - clear) / .16, 0, f.fE) * -f.side; f.x += rx * v * dt; f.z += rz * v * dt; f.mv = Math.abs(v) * .6; }
+      if (f.salta && !f.hop && b.toss > 0 && L.lz > 1.9 && L.lz < 6.5 && (Math.sign(L.lx) || 1) === b.tside) { f.hop = .24; this.emit('salta'); } if (f.hop > 0) { f.hop = Math.max(-1, f.hop - dt); if (f.hop > 0) { const k = (Math.sign(L.lx) || 1) * 4.6; f.x += rx * k * dt; f.z += rz * k * dt; f.mv = 3; } else f.hop = -1; }
       turnTo(Math.atan2(-Math.sin(b.h) * .55 + rx * f.side, -Math.cos(b.h) * .55 + rz * f.side), 8);
       if (b.st !== 'charge' && L.lz > 1.6) { f.st = 'cite'; f.t = 0; f.cited = 0; return; }
       if (L.lz < 0) { f.crossed = true; f.minL = Math.abs(L.lx); b.passed = b.passed || this.time; }
@@ -275,7 +287,7 @@ export class Sim {
   // ---------- tela ----------
   cloth(dt) {
     const f = this.foe, b = this.bull, px = f.cx, pz = f.cz; let tx, tz, ty = 0, k = 12;
-    if (f.st === 'cite' || f.st === 'pass') {
+    if (f.st === 'cite' || f.st === 'pass' || f.st === 'zafa') {
       const ux = f.x - b.x, uz = f.z - b.z, d = Math.hypot(ux, uz) || 1; let fx = ux / d, fz = uz / d; if (f.st === 'pass') { fx = Math.sin(b.h); fz = Math.cos(b.h); }
       const rx = -fz, rz = fx, L = this.local(f); let a = this.ht && Math.abs(f.cape) < .35 ? -.75 : -.55, s = this.ht ? f.rch * .95 : 1.02;
       if (f.st === 'pass') { const lz = f.crossed ? -2 : L.lz; a = clamp(2.3 - (f.crossed ? L.lz : lz), -.55, 1.9); if (f.crossed) a = 1.9; s = 1.14; k = 20; if (this.ht) { s = f.rch; k = 26; if (!f.go) a = -.5; }  if (a > .6 && (f.remate || this.ht && this.suerte().alto)) ty = clamp((a - .6) / 1.2, 0, 1) * .9; if (f.crossed && (!this.ht || f.go)) ty = Math.max(ty, .35); }
@@ -298,7 +310,7 @@ export class Sim {
     if (this.tercio === 1) { if (p && ((p.n >= 2 && p.t > 1.2 && b.st !== 'push') || (p.st === 'fallen' && p.t > 2.4) || p.st === 'leave') || (this.tt > 95 && b.st !== 'push')) this.setTercio(2); }
     else if (this.tercio === 2) { if (this.banLeft <= 0 && (!this.ban || this.ban.st === 'gone')) this.setTercio(3); }
     else if (!this.kill) {
-      const ok = f.st === 'cite' || f.st === 'settle' || f.st === 'walk' || (this.ht && f.st === 'hide');
+      const ok = f.st === 'zafa' || f.st === 'cite' || f.st === 'settle' || f.st === 'walk' || (this.ht && f.st === 'hide');
       if (!this.petition && b.br >= 99 && this.pub >= (this.ht ? 94 : 70) && this.faena >= (this.ht ? 97 : this.need())) { this.petition = .01; this.petCh = 0; this.emit('peticion'); }
       if (this.petition) { this.petition += dt; if (b.br < 82) { this.petition = 0; this.emit('petFin'); } else if (this.petition > 11 && this.petCh >= 3) this.end('indulto'); }
       else if (this.tt > 210) this.end('corral');

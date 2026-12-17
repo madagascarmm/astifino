@@ -69,7 +69,7 @@ export const humano = {
     if (!f.go) { b.se = min(100, b.se + 3); this.faena += .8; this.link = 0; this.emit('pase', { tipo: 'Ha pasado solo', q: .2, link: 1 }); return; }
     const hi = f.rep || (f.rep = []), same = f.sue ? hi.filter(x => x === f.sue).length : 0; hi.push(f.sue); if (hi.length > 5) hi.shift();
     let q = (.5 + near * .72) * (.4 + .68 * f.tem) * S.p * (1 + min(5, this.link - 1) * .11) * (1 - min(.45, f.steps * .5)) * (1 - min(.5, same * .22)); if (S.rem) { q *= this.link > 2 ? 1.1 + this.link * .13 : .75; }
-    this.faena += 5 * q * (1 + (this.up.val || 0) * .06) * (f.capote ? .55 : 1) * (this.hb ? 1.7 : 1); this.pub += 4.2 * q; b.se = min(100, b.se + (this.hb ? 1.2 : 1.1 * (this.o.bull.id === 'abogado' ? 1.7 : 1)) + (f.tem < .35 ? 2 : 0)); this.stats.best = max(this.stats.best || 0, q);
+    this.faena += (this.hb ? 5 : 4.5) * q * (1 + (this.up.val || 0) * .06) * (f.capote ? .55 : 1) * (this.hb ? 1.7 : 1); this.pub += 4.2 * q; b.se = min(100, b.se + (this.hb ? 1.2 : 1.1 * (this.o.bull.id === 'abogado' ? 1.7 : 1)) + (f.tem < .35 ? 2 : 0)); this.stats.best = max(this.stats.best || 0, q);
     const n = f.desp ? 'Arrucina' : S.n2 && f.side > 0 ? S.n2 : S.n; this.emit('pase', { tipo: n, q, link: this.link, tem: f.tem, pasos: f.steps }); if (S.rem) this.link = 0;
   },
   hBan(dt, J) { // banderillas: las pones tú
@@ -82,7 +82,7 @@ export const humano = {
 
 // Un toro con carácter: decide cuándo se arranca, si sigue la tela o busca el cuerpo.
 export class Toro {
-  constructor(sim, d = 'normal') { this.s = sim; this.b = sim.o.bull; this.k = { suave: .65, normal: 1, dura: 1.35 }[d] || 1; this.wait = 1.2; this.pl = null; this.ob = 'foe'; this.I = { turn: 0, fwd: 0, hold: false, tossL: false, tossR: false, brake: false, press: false }; }
+  constructor(sim, d = 'normal') { this.s = sim; this.b = sim.o.bull; this.k = { suave: .7, normal: 1.3, dura: 1.7 }[d] || 1; this.wait = 1.2; this.pl = null; this.ob = 'foe'; this.I = { turn: 0, fwd: 0, hold: false, tossL: false, tossR: false, brake: false, press: false }; }
   step(dt) {
     const I = this.I, s = this.s, b = s.bull, B = this.b, f = s.foe, r = Math.random; Object.assign(I, { turn: 0, fwd: 0, hold: false, tossL: false, tossR: false, brake: false, press: false }); if (s.kill || s.over) { this.wait = 1; return I; } this.wait -= dt;
     const ban = s.tercio === 2 && s.ban && (s.ban.st === 'mano' || s.ban.st === 'cite' || s.ban.st === 'run' || s.ban.st === 'away') ? s.ban : null, aqui = f.st !== 'hide' && f.st !== 'flee' && f.st !== 'down' && f.st !== 'air'; let t = ban || (aqui ? f : null); const pic = s.pic && s.pic.st === 'stand' ? s.pic : null; if (pic && (!t || this.ob === 'pic')) t = pic;
@@ -94,13 +94,13 @@ export class Toro {
     if (b.st === 'scrape') { I.hold = b.pow < this.pw && b.t < 2.2; I.turn = 0; if (!I.hold) this.emp = 2 + r() * 2.4; return I; }
     I.turn = clamp(e * 2.6, -1, 1); if (L.d > 11 && abs(e) < .6) I.fwd = cita || ban ? 1 : .55; if (L.d < 2.4 && t !== pic) { I.fwd = -1; if (abs(L.lx) < .9 && L.lz > 0 && L.lz < 2.1 && r() < dt * 2.2 * this.k) I[L.lx > 0 ? 'tossR' : 'tossL'] = true; }
     if (cansado) { this.wait = max(this.wait, .3); return I; }
-    if (cita && this.wait > B.pronto) this.wait = B.pronto * (.5 + r() * .7); if (this.wait <= 0 && abs(e) < .5) { this.wait = 1.3 + r() * 2.2 + (B.pronto || 0); this.ob = pic && r() < .42 ? 'pic' : 'foe'; if (B.manso && r() < B.manso * .5 && !ban) { this.huye = 2.6; return I; } this.pw = .62 + r() * .38; I.hold = true; }
+    if (cita && this.wait > B.pronto) this.wait = B.pronto * (.5 + r() * .7); if (this.wait <= 0 && abs(e) < .5) { this.wait = (1.3 + r() * 2) / Math.sqrt(this.k) + (B.pronto || 0) * .8; this.ob = pic && r() < .42 ? 'pic' : 'foe'; if (B.manso && r() < B.manso * .5 && !ban) { this.huye = 2.6; return I; } this.pw = .62 + r() * .38; I.hold = true; }
     return I;
   }
   charge(I, s, b, t, pic) {
     if (!t || t === pic) { if (t) { const L = s.local(t); I.turn = clamp(atan2(L.lx, L.lz) * 4, -1, 1); } return; } const f = s.foe, B = this.b, r = Math.random, L = s.local(t), tta = L.lz / max(4, b.v);
-    if (!this.pl) { const bad = B.lado && t === f && f.side === B.lado ? .42 : 0; const p = clamp((B.mal + b.se / 100 * .42) * this.k + bad, .02, .7); this.pl = { c: r() < p, t: .2 + r() * .17, d: .1 + r() * .1, err: r() < .12 }; }
-    const p = this.pl; b.mira = t === f && p.c && tta < 1.25 && L.lz > 0; if (t !== f) { if (L.lz > 0) I.turn = clamp(atan2(L.lx, L.lz) * 3.2, -1, 1) * (tta > .16 ? .85 : .2); if (L.lz > .2 && L.lz < 2.4 && abs(L.lx) < 1.05 && r() < .12 * this.k) I[L.lx > 0 ? 'tossR' : 'tossL'] = true; return; }
+    if (!this.pl) { const bad = B.lado && t === f && f.side === B.lado ? .42 : 0; const p = clamp((B.mal + .03 + b.se / 100 * .42) * this.k + bad, .02, .78); this.pl = { c: r() < p, t: .2 + (.14 + .05 * this.k) * r() + .02 * this.k, d: .1 + r() * .1, err: r() < .12 }; }
+    const p = this.pl; b.mira = t === f && p.c && tta < (this.k > 1.5 ? .95 : 1.1) && L.lz > 0; if (t !== f) { if (L.lz > 0) I.turn = clamp(atan2(L.lx, L.lz) * 3.2, -1, 1) * (tta > .16 ? .85 : .2); if (L.lz > .2 && L.lz < 2.4 && abs(L.lx) < 1.05 && r() < .12 * this.k) I[L.lx > 0 ? 'tossR' : 'tossL'] = true; return; }
     if (L.lz < 0) return; if (p.c && tta < p.t) { const d = (sign(L.lx) || 1) * (p.err ? -1 : 1); I.turn = d; if (tta < p.d && L.lz > .2) I[d > 0 ? 'tossR' : 'tossL'] = true; return; }
     const c = s.local({ x: f.cx, z: f.cz }); if (c.lz > .4) I.turn = clamp(atan2(c.lx, c.lz) * 3.4, -1, 1) * (tta > .2 ? .9 : .5);
   }

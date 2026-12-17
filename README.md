@@ -10,6 +10,7 @@ Una corrida de toros completa en 3D en la que eliges bando: el toro o el torero.
 - **Una tarde suelta:** eliges rival, plaza, viento y dificultad.
 - **Con un amigo:** uno hace de toro y el otro de torero.
   - *Por internet:* uno crea la sala y le manda el enlace (o el código de cinco letras) al otro.
+    Si uno se desconecta, puede volver con el mismo enlace y la corrida sigue donde estaba.
   - *En el mismo ordenador:* pantalla partida, con un teclado, con ratón o con mandos.
 - **Ensayo:** para aprender cada papel paso a paso.
 
