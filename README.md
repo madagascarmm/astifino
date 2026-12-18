@@ -11,12 +11,36 @@ Una corrida de toros completa en 3D en la que eliges bando: el toro o el torero.
 ## Formas de jugar
 
 - **Historia:** una para el toro (de la dehesa a la Monumental) y otra para el torero (de maletilla a figura). Cada una tiene 5 capítulos y 30 niveles con tres estrellas que ganar, de día, al atardecer, de noche y con lluvia o viento.
-- **Una tarde suelta:** eliges rival, plaza, viento y dificultad.
+- **Una tarde suelta:** eliges toro, ganadería, rival o plaza, viento y dificultad.
 - **Con un amigo:** uno hace de toro y el otro de torero.
   - *Por internet:* uno crea la sala y le manda el enlace (o el código de cinco letras) al otro.
     Si uno se desconecta, puede volver con el mismo enlace y la corrida sigue donde estaba.
   - *En el mismo ordenador:* pantalla partida, con un teclado, con ratón o con mandos.
 - **Ensayo:** para aprender cada papel paso a paso.
+
+## Ganaderías
+
+Diez hierros de verdad, cada uno con su encaste. Al elegir uno, el toro coge su pelo, su tamaño y su forma de embestir. Las notas siguen la fama de cada encaste, simplificada para el juego.
+
+| Ganadería | Encaste | Destaca en |
+|---|---|---|
+| Juan Pedro Domecq | Domecq | Nobleza |
+| Garcigrande | Domecq | Fijeza |
+| Fuente Ymbro | Domecq (línea Jandilla) | Movilidad |
+| Alcurrucén | Núñez | Bravura |
+| El Puerto de San Lorenzo | Atanasio Fernández (línea Lisardo) | Recorrido |
+| Victorino Martín | Albaserrada | Sentido |
+| La Quinta | Santa Coloma (línea Buendía) | Bravura |
+| Saltillo | Saltillo | Movilidad |
+| Miura | Miura | Sentido |
+| Cuadri | Cuadri (encaste propio) | Fuerza |
+
+## Suertes
+
+- **Capote:** verónica, chicuelina, gaonera, delantal, navarra, larga cambiada de rodillas, farol y mariposa; y para rematar, media verónica y revolera.
+- **Muleta:** derechazo y natural, manoletina, molinete, estatuario, trincherilla, kikirikí, bernadina y doblón; y para rematar, pase de pecho y pase del desdén.
+
+Cada una pide algo: las de cerca (gaonera, manoletina, bernadina) sólo cuentan si el toro te roza, el estatuario si no mueves los pies, la larga cambiada se da de rodillas, y la trincherilla y el doblón le quitan sentido al toro.
 
 ## Controles del toro
 
@@ -37,7 +61,7 @@ Una corrida de toros completa en 3D en la que eliges bando: el toro o el torero.
 | Llevar la tela | Ratón: va donde apuntes (en el móvil, arrastra el dedo) | Stick derecho |
 | Cambiar de mano | Clic derecho, Q o E | LB y RB |
 | Citar, rematar al pasar el toro, clavar, entrar a matar | Espacio o clic izquierdo | A |
-| Elegir suerte | 1, 2, 3 y 4 | Cruceta |
+| Elegir suerte | Del 1 al 0 | Cruceta |
 | Adornarte, amagar con la espada | V o clic derecho | X |
 | Coger la espada | R | Y |
 

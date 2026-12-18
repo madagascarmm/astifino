@@ -1,4 +1,4 @@
-import { humano, zeroJ } from './torero.js';
+import { humano, zeroJ, SUERTES } from './torero.js';
 // Lógica de la lidia. Sin gráficos: se puede ejecutar en node.
 export const R = 21;
 export const BUR = [0.7, 2.27, 3.84, 5.41];
@@ -34,11 +34,12 @@ export class Sim {
     this.o = o; this.sd = (o.seed || 1) | 0; this.ht = !!o.ht; this.hb = o.hb !== false; this.manual = this.ht && o.manual !== false; this.lluvia = !!o.lluvia; this.lag = 0; this.llama = -9; this.J = zeroJ();
     this.rnd = () => { this.sd = this.sd + 0x6D2B79F5 | 0; const q = this.sd; let t = Math.imul(q ^ q >>> 15, 1 | q); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
     const b = o.bull, u = this.up = Object.assign({ fza: 0, vel: 0, giro: 0, sen: 0, tem: 0, pie: 0, val: 0, esp: 0 }, o.up), d = this.diff = DIFF[o.diff || 'normal'];
+    this.ap = ({ requeson: 1.5, abogado: 1.7, ministro: 1.7 }[b.id] || 1) * (b.gAp || 1); this.rec = b.rec || 0; this.fij = b.fij || 0; // lo que aprende, lo largo que embiste, lo pegado que va a la tela
     this.sVel = b.vel * (1 + u.vel * .035); this.sGiro = b.giro * (1 + u.giro * .05) * (o.lluvia ? .93 : 1); this.sFza = b.fza * (1 + u.fza * .09);
     this.practice = o.mode === 'practice';
     this.f = Object.assign({}, o.foe); this.f.react *= d.react; this.f.foot *= d.foot; this.f.lunge *= d.lunge; this.f.zafa = Math.min(1.15, F0(this.f.zafa) * d.zafa); if (o.lluvia) this.f.foot *= .92;
     this.time = 0; this.ev = []; this.over = null; this.slow = 1; this.hist = [];
-    this.bull = { x: 0, z: -R + 2.5, h: 0, v: 0, st: 'free', t: 0, pow: 0, vmax: 0, toss: 0, tside: 0, tcd: 0, al: 100, fz: 100, br: 28, se: clamp(b.sen + u.sen * 6, 0, 90), idle: 0, run: 0, sticks: 0, shake: 0, passed: 0 };
+    this.bull = { x: 0, z: -R + 2.5, h: 0, v: 0, st: 'free', t: 0, pow: 0, vmax: 0, toss: 0, tside: 0, tcd: 0, al: 100, fz: 100, br: b.br0 || 28, se: clamp(b.sen + u.sen * 6, 0, 90), idle: 0, run: 0, sticks: 0, shake: 0, passed: 0 };
     this.pub = 20; this.faena = 0; this.avisos = 0; this.pass = 0; this.link = 0; this.lastPass = -9; this.tossN = 0; this.banN = 0; this.puyas = 0;
     this.stats = { pases: 0, derrotes: 0, cogidas: 0, sustos: 0, derribo: 0, pares: 0, banCog: 0, metros: 0, quites: 0, bestLink: 0, templados: 0, remates: 0, adornos: 0, tablas: 0, naturales: 0, pitos: 0, enganchones: 0 };
     this.petition = 0; this.petCh = 0; this.killN = 0;
@@ -115,10 +116,10 @@ export class Sim {
       // el instinto: la tela tira de ti
       const tg = this.foe;
       this.eng = 0; if (this.manual && (tg.st === 'pass' || tg.st === 'cite')) { const c = this.local({ x: tg.cx, z: tg.cz }), lead = c.lz - 1.35; this.eng = c.lz > .5 && Math.abs(c.lx) < 1.4 + Math.max(0, lead) * .3 && lead > -.4 && lead < 3.2 ? 1 : 0; this.lead = lead; }
-      b.sig = 0; if (this.manual && this.eng && (this.hb || I.sigue) && this.local(tg).d < 6.5) { const cs = Math.hypot(tg.vx, tg.vz), lo = (this.hb ? 4.1 : 2.9) * this.sVel; tv = Math.max(lo, Math.min(tv, cs * .95 + (this.hb ? 2.4 : 1.3) + Math.max(0, this.lead - .4) * 1.6)); acc = 24; turn *= this.hb ? 1.4 : 2; b.sig = 1; }
+      b.sig = 0; if (this.manual && this.eng && (this.hb || I.sigue) && this.local(tg).d < 6.5) { const cs = Math.hypot(tg.vx, tg.vz), lo = (this.hb ? 4.1 : 2.9) * this.sVel * (1 + this.rec * .04); tv = Math.max(lo, Math.min(tv, cs * .95 + (this.hb ? 2.4 : 1.3) + Math.max(0, this.lead - .4) * 1.6)); acc = 24; turn *= this.hb ? 1.4 * (1 + this.fij * .07) : 2 * (1 + this.fij * .05); b.sig = 1; }
       if (tg.st === 'pass' || tg.st === 'cite' || tg.st === 'zafa') { const dx = tg.cx - b.x, dz = tg.cz - b.z, d = Math.hypot(dx, dz), e = wrap(Math.atan2(dx, dz) - b.h); if (d < 9 && d > .8 && Math.abs(e) < 1.1) { const p = rad(40) * (1 - .85 * b.se / 100) * (this.gust ? .3 : 1) * (this.ht ? (this.manual ? (this.eng ? .55 + .75 * clamp(Math.hypot(tg.vx, tg.vz) / 2.5, 0, 1) : .25) : tg.go ? .6 + .65 * tg.tem : .85) * this.suerte().tira * (1 + this.up.tem * .05) : 1); this.pull = clamp(e * 3, -p, p); b.h += this.pull * dt; } else this.pull = 0; } else this.pull = 0;
       if (I.brake && b.t > .15) { b.st = 'brake'; b.t = 0; b.al = Math.max(0, b.al - 6); this.emit('freno'); }
-      else if (b.t > (b.sig ? 6 : 2.7) || (b.passed && this.time - b.passed > (b.sig ? 1.4 : .42)) || (b.t > .5 && b.v < 1)) { b.st = 'recover'; b.t = 0; b.sig = 0; }
+      else if (b.t > (b.sig ? 6 : 2.7) * (1 + this.rec * .08) || (b.passed && this.time - b.passed > (b.sig ? 1.4 : .42) * (1 + this.rec * .2)) || (b.t > .5 && b.v < 1)) { b.st = 'recover'; b.t = 0; b.sig = 0; }
     } else if (b.st === 'brake') { tv = 0; acc = 24; turn = I.turn * rad(235) * this.sGiro; if (b.t > .5) { b.st = 'free'; b.t = 0; } }
     else if (b.st === 'recover') { tv = 2; acc = 17; turn = I.turn * rad(110) * this.sGiro; if (b.v < 3.2) { b.st = 'free'; b.t = 0; } }
     else if (b.st === 'stun') { tv = 0; acc = 30; if (b.t > .75) { b.st = 'free'; b.t = 0; } }
@@ -220,10 +221,11 @@ export class Sim {
     const near = clamp(1.75 - f.minL, 0, 1.1), run = clamp(f.run0 / 9, .35, 1.15), linked = this.time - this.lastPass < 5.5;
     this.link = linked ? this.link + 1 : 1; this.lastPass = this.time; this.stats.pases++; this.stats.bestLink = Math.max(this.stats.bestLink, this.link); f.series++;
     const q = (.55 + near * .75) * (1 + Math.min(4, this.link - 1) * .13) * (f.ready ? 1 : .6);
-    const tipo = f.desp ? 'Arrucina' : !f.ready ? 'Se lo quita como puede' : f.remate ? (f.capote ? 'Media verónica' : 'Pase de pecho') : f.changed ? (f.capote ? 'Chicuelina' : 'Cambio de mano') : f.capote ? 'Verónica' : f.side * 1 > 0 ? 'Natural' : 'Derechazo';
+    const L0 = SUERTES[f.capote ? 'capote' : 'muleta'], ri = this.rnd(), elige = L => L[Math.min(L.length - 1, ri * L.length | 0)].n, luce = f.ready && !f.remate && !f.changed && !f.desp && this.rnd() < .2 * this.f.arte; // los toreros con más arte varían más
+    const tipo = f.desp ? 'Arrucina' : !f.ready ? 'Se lo quita como puede' : f.remate ? elige(L0.filter(x => x.rem)) : f.changed ? (f.capote ? 'Chicuelina' : 'Cambio de mano') : luce ? elige(L0.filter((x, i) => i && !x.rem && !x.rodillas)) : f.capote ? 'Verónica' : f.side * 1 > 0 ? 'Natural' : 'Derechazo';
     if (f.remate) f.rematado = true;
     this.faena += 6.2 * q * this.f.arte * (f.capote ? .5 : 1); f.conf = Math.min(100, f.conf + 6.5 * this.f.ego * (.6 + near * .6));
-    b.br = Math.min(100, b.br + 3.7 * run); b.se = Math.min(100, b.se + 2.6 * (this.o.bull.id === 'requeson' ? 1.5 : 1)); this.pub += 4.5 * q;
+    b.br = Math.min(100, b.br + 3.7 * run); b.se = Math.min(100, b.se + 2.6 * this.ap); this.pub += 4.5 * q;
     if (this.petition) this.petCh++;
     this.emit('pase', { tipo, q, link: this.link });
   }

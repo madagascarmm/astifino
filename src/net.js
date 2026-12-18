@@ -3,7 +3,7 @@
 // y el invitado sigue llamando hasta que la encuentra.
 import { Peer } from 'peerjs';
 const PRE = 'astifino-juego-v2-', ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ', ahora = () => Date.now();
-export const VER = 3, WEB = 'https://astifino-toros.netlify.app/'; // el enlace de invitar va a Netlify, que no lo bloquea nadie
+export const VER = 4, WEB = 'https://astifino-toros.netlify.app/'; // el enlace de invitar va a Netlify, que no lo bloquea nadie
 export const puede = () => typeof RTCPeerConnection !== 'undefined' && !/claude/i.test(location.hostname);
 export const limpia = c => String(c || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5);
 const X = () => globalThis.ASTIFINO_PEER || {}, opts = () => Object.assign({ debug: 0 }, X());
