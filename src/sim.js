@@ -114,11 +114,11 @@ export class Sim {
       turn = I.turn * rad(this.ht ? (this.hb ? 50 : 66) : 61) * this.sGiro * (1 - .022 * b.v);
       // el instinto: la tela tira de ti
       const tg = this.foe;
-      this.eng = 0; if (this.manual && (tg.st === 'pass' || tg.st === 'cite')) { const c = this.local({ x: tg.cx, z: tg.cz }), lead = c.lz - 1.35; this.eng = c.lz > .5 && Math.abs(c.lx) < 1.3 + Math.max(0, lead) * .3 && lead > -.3 && lead < 2.7 ? 1 : 0; this.lead = lead; }
-      if (this.manual && this.eng && this.local(tg).d < 5.5) { const cs = Math.hypot(tg.vx, tg.vz); tv = Math.max(4.8 * this.sVel, Math.min(tv, cs * 1.05 + 3.4)); turn *= I.sigue ? 1.5 : 1.25; }
+      this.eng = 0; if (this.manual && (tg.st === 'pass' || tg.st === 'cite')) { const c = this.local({ x: tg.cx, z: tg.cz }), lead = c.lz - 1.35; this.eng = c.lz > .5 && Math.abs(c.lx) < 1.4 + Math.max(0, lead) * .3 && lead > -.4 && lead < 3.2 ? 1 : 0; this.lead = lead; }
+      b.sig = 0; if (this.manual && this.eng && (this.hb || I.sigue) && this.local(tg).d < 6.5) { const cs = Math.hypot(tg.vx, tg.vz), lo = (this.hb ? 4.1 : 2.9) * this.sVel; tv = Math.max(lo, Math.min(tv, cs * .95 + (this.hb ? 2.4 : 1.3) + Math.max(0, this.lead - .4) * 1.6)); acc = 24; turn *= this.hb ? 1.4 : 2; b.sig = 1; }
       if (tg.st === 'pass' || tg.st === 'cite' || tg.st === 'zafa') { const dx = tg.cx - b.x, dz = tg.cz - b.z, d = Math.hypot(dx, dz), e = wrap(Math.atan2(dx, dz) - b.h); if (d < 9 && d > .8 && Math.abs(e) < 1.1) { const p = rad(40) * (1 - .85 * b.se / 100) * (this.gust ? .3 : 1) * (this.ht ? (this.manual ? (this.eng ? .55 + .75 * clamp(Math.hypot(tg.vx, tg.vz) / 2.5, 0, 1) : .25) : tg.go ? .6 + .65 * tg.tem : .85) * this.suerte().tira * (1 + this.up.tem * .05) : 1); this.pull = clamp(e * 3, -p, p); b.h += this.pull * dt; } else this.pull = 0; } else this.pull = 0;
       if (I.brake && b.t > .15) { b.st = 'brake'; b.t = 0; b.al = Math.max(0, b.al - 6); this.emit('freno'); }
-      else if (b.t > 2.7 || (b.passed && this.time - b.passed > .42) || (b.t > .5 && b.v < 1)) { b.st = 'recover'; b.t = 0; }
+      else if (b.t > (b.sig ? 6 : 2.7) || (b.passed && this.time - b.passed > (b.sig ? 1.4 : .42)) || (b.t > .5 && b.v < 1)) { b.st = 'recover'; b.t = 0; b.sig = 0; }
     } else if (b.st === 'brake') { tv = 0; acc = 24; turn = I.turn * rad(235) * this.sGiro; if (b.t > .5) { b.st = 'free'; b.t = 0; } }
     else if (b.st === 'recover') { tv = 2; acc = 17; turn = I.turn * rad(110) * this.sGiro; if (b.v < 3.2) { b.st = 'free'; b.t = 0; } }
     else if (b.st === 'stun') { tv = 0; acc = 30; if (b.t > .75) { b.st = 'free'; b.t = 0; } }
@@ -295,11 +295,12 @@ export class Sim {
   // ---------- tela ----------
   // La tela va donde la lleva el jugador, con el límite de lo que alcanza el brazo.
   telaM(dt) {
-    const f = this.foe, J = this.J, v = f.view || 0, cap = f.capote, M = cap ? 1.5 : 1.62, m0 = cap ? .5 : .55, s = f.mano || 1; let ox = J.ox == null ? .9 * s : J.ox, oy = J.oy == null ? .35 : J.oy;
+    const f = this.foe, J = this.J, v = f.view || 0, cap = f.capote, M = cap ? 1.45 : 1.32, m0 = cap ? .5 : .55, s = f.mano || 1; let ox = J.ox == null ? .9 * s : J.ox, oy = J.oy == null ? .35 : J.oy;
     if (!cap && ox * s < -.2) ox = -.2 * s; let r = Math.hypot(ox, oy); if (r > M) { ox *= M / r; oy *= M / r; r = M; } if (r < m0) { if (r < .02) { ox = s * m0; oy = 0; } else { ox *= m0 / r; oy *= m0 / r; } }
     const rx = -Math.cos(v), rz = Math.sin(v), fx = Math.sin(v), fz = Math.cos(v); let tx = f.x + rx * ox + fx * oy, tz = f.z + rz * ox + fz * oy, ty = 0;
     if (f.st === 'pass' && f.rem) ty = clamp((f.t - f.tr) / .3, 0, 1) * .8; if (f.st === 'cite') { const w = Math.max(0, Math.sin((f.t - f.cited) * 9)) * Math.exp(-(f.t - f.cited) * 1.6); ty = w * .12; tx += fx * w * .25; tz += fz * w * .25; }
     if (this.gust) { tx += Math.sin(this.windDir) * this.wind * .7; tz += Math.cos(this.windDir) * this.wind * .7; ty += this.wind * .2; }
+    if (Math.hypot(tx - f.cx, tz - f.cz) > 2.6) { f.cx = tx; f.cz = tz; } // tras un salto (entrar al ruedo), la tela va con él
     const px = f.cx, pz = f.cz, q = 1 - Math.exp(-34 * dt); let dx = (tx - f.cx) * q, dz = (tz - f.cz) * q; const d = Math.hypot(dx, dz), mx = (cap ? 9 : 11) * dt; if (d > mx) { dx *= mx / d; dz *= mx / d; }
     f.cx += dx; f.cz += dz; f.cy += (ty - f.cy) * (1 - Math.exp(-14 * dt)); f.vx = (f.cx - px) / (dt || 1); f.vz = (f.cz - pz) / (dt || 1);
   }

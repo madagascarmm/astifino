@@ -129,7 +129,7 @@ export function makeHorse() {
 // La muleta va cosida a un palo (borde de arriba rígido). El capote lo sujetan las dos manos y el resto cuelga y vuela.
 export class Cloth {
   constructor(w, h, c1, c2, nx = 13, ny = 10, o = {}) {
-    Object.assign(this, { w, h, nx, ny, rod: !!o.rod, drag: o.drag || 2.4 }); const n = nx * ny; this.p = new Float32Array(n * 3); this.q = new Float32Array(n * 3); this.im = new Float32Array(n); const g = this.g = new T.PlaneGeometry(1, 1, nx - 1, ny - 1); this.dx = w / (nx - 1); this.dy = h / (ny - 1); this.dd = Math.hypot(this.dx, this.dy);
+    Object.assign(this, { w, h, nx, ny, rod: !!o.rod, drag: o.drag || 2.4, damp: o.damp || .992 }); const n = nx * ny; this.p = new Float32Array(n * 3); this.q = new Float32Array(n * 3); this.im = new Float32Array(n); const g = this.g = new T.PlaneGeometry(1, 1, nx - 1, ny - 1); this.dx = w / (nx - 1); this.dy = h / (ny - 1); this.dd = Math.hypot(this.dx, this.dy);
     for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) this.im[j * nx + i] = j === ny - 1 ? 1 / (o.hem || 1.8) : 1;
     const C = this.C = []; const add = (a, b, L, k) => C.push(a, b, L, k);
     for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const k = j * nx + i; if (i < nx - 1) add(k, k + 1, this.dx, 1); if (j < ny - 1) add(k, k + nx, this.dy, 1); if (i < nx - 1 && j < ny - 1) { add(k, k + nx + 1, this.dd, .7); add(k + 1, k + nx, this.dd, .7); } if (i < nx - 2) add(k, k + 2, this.dx * 2, o.bend || .22); if (j < ny - 2) add(k, k + nx * 2, this.dy * 2, o.bend || .22); }
@@ -143,7 +143,7 @@ export class Cloth {
     const h = min(dt, .033), N = 3, nm = this.g.attributes.normal ? this.g.attributes.normal.array : null, a0 = this.pa.clone(), b0 = this.pb.clone(), mid = this.rod ? 0 : Math.round((nx - 1) * .36);
     for (let it = 0; it < N; it++) {
       const s = h / N, s2 = s * s, u = (it + 1) / N, ax = a0.x + (A.x - a0.x) * u, ay = a0.y + (A.y - a0.y) * u, az = a0.z + (A.z - a0.z) * u, bx = b0.x + (B.x - b0.x) * u, by = b0.y + (B.y - b0.y) * u, bz = b0.z + (B.z - b0.z) * u;
-      for (let i = 0; i < n; i++) { if (i < nx && this.fijo(i, mid)) continue; const k = i * 3; let vx = (p[k] - q[k]) * .992, vy = (p[k + 1] - q[k + 1]) * .992, vz = (p[k + 2] - q[k + 2]) * .992; q[k] = p[k]; q[k + 1] = p[k + 1]; q[k + 2] = p[k + 2];
+      for (let i = 0; i < n; i++) { if (i < nx && this.fijo(i, mid)) continue; const k = i * 3; const dm = this.damp; let vx = (p[k] - q[k]) * dm, vy = (p[k + 1] - q[k + 1]) * dm, vz = (p[k + 2] - q[k + 2]) * dm; q[k] = p[k]; q[k + 1] = p[k + 1]; q[k + 2] = p[k + 2];
         let fx = 0, fy = -9.8, fz = 0; if (nm) { const rx = vx / s - wind.x, ry = vy / s - wind.y, rz = vz / s - wind.z, Nx = nm[k], Ny = nm[k + 1], Nz = nm[k + 2], d = (rx * Nx + ry * Ny + rz * Nz) * this.drag * im[i]; fx -= Nx * d + rx * .08; fy -= Ny * d + ry * .08; fz -= Nz * d + rz * .08; }
         p[k] += vx + fx * s2; p[k + 1] += vy + fy * s2; p[k + 2] += vz + fz * s2; }
       // los agarres

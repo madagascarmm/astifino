@@ -79,14 +79,14 @@ export const humano = {
     if (mov) { const x0 = f.x, z0 = f.z; this.hMove(f, dt, run ? J : { mx: J.mx, my: J.my * .4 }, run ? 4.7 : pies); f.steps += hypot(f.x - x0, f.z - z0); if (run) { f.pose = 'run'; f.steps += dt * 2; } else f.mv *= .6; }
     const c = this.local({ x: f.cx, z: f.cz }), lead = c.lz - 1.35;
     const win = L.lz > .55; // hasta que los pitones dejan atrás al torero
-    if (b.st === 'charge' && L.lz < 4.4 && win) { let s = lead < -.45 ? 0 : lead < -.2 ? (lead + .45) * 3.2 : lead <= .95 ? 1 : max(0, 1 - (lead - .95) / 1.3); if (abs(c.lx) > 1.35) s *= .4; f.tw += dt; f.tq += s * dt; if (lead > .95) f.lejos += dt; else if (lead < -.2) f.cerca0 += dt; f.live = s; } else f.live *= exp(-6 * dt);
+    if (b.st === 'charge' && L.lz < 4.4 && win) { let s = lead < -.5 ? 0 : lead < -.2 ? (lead + .5) * 3.3 : lead <= 1.35 ? 1 : max(0, 1 - (lead - 1.35) / 1.35); if (abs(c.lx) > 1.5) s *= .5; f.tw += dt; f.tq += s * dt; if (lead > 1.35) f.lejos += dt; else if (lead < -.2) f.cerca0 += dt; f.live = s; } else f.live *= exp(-6 * dt);
     if (b.st === 'charge' && win && b.v > 3 && c.lz > .3 && abs(c.lx) < .7 && (lead < -.45 || (b.toss > .05 && lead < .25 && (sign(c.lx) || 1) === b.tside)) && f.t - f.te > .7) { f.te = f.t; f.eng++; this.stats.enganchones++; b.se = min(100, b.se + 2.5); this.emit('enganchon'); if (abs(L.lx) < 1.05 && L.lz > 0 && L.lz < 2.6 && this.rnd() < (this.hb ? .4 : .5) && !f.inv) { b.toss = .34; b.tside = sign(L.lx) || 1; const H = this.hitTest(f); return this.gore(H); } }
     if (!f.crossed) { turnTo(atan2(-sin(b.h) * .55 + rx * f.side, -cos(b.h) * .55 + rz * f.side), 7); if (L.lz < 0) { f.crossed = true; f.minL = abs(L.lx); b.passed = b.passed || this.time; } }
     else turnTo(to, 6);
     if (J.go && !f.rem && L.lz < 1.3 && f.t > .15) { f.rem = true; f.tr = f.t; }
     const H = this.hitTest(f); if (H.hit && !f.inv && (b.st === 'charge' || H.act)) return this.gore(H);
     if (!f.shoved && L.lz > -1.2 && L.lz <= .4 && abs(L.lx) < .46 && b.v > 4) { f.shoved = true; const s = sign(L.lx) || 1; f.x += rx * s * .35; f.z += rz * s * .35; this.faena = max(0, this.faena - 3); b.se = min(100, b.se + 3); this.stats.sustos++; this.pub += 2; this.emit('achuchon', { yo: 1 }); f.st = 'stumble'; f.t = 0; b.passed = b.passed || this.time; this.link = 0; return; }
-    if (L.lz < -2.1 || (f.crossed && b.st !== 'charge' && L.d > 1.6) || f.t > 3.8 || (b.st !== 'charge' && !f.crossed && L.lz > 1.4)) this.hFinishM();
+    if (L.lz < -2.1 && !(b.sig && L.d < 3.2) || (f.crossed && b.st !== 'charge' && L.d > 1.6) || f.t > 6 || (b.st !== 'charge' && !f.crossed && L.lz > 1.4)) this.hFinishM();
   },
   hFinishM() {
     const f = this.foe, b = this.bull; f.st = 'settle'; f.t = 0; if (!f.crossed) return; if (f.minL > 2.4) { this.emit('falso'); return; }
@@ -135,11 +135,12 @@ export class Toro {
   }
   sigue(I, s, b, f) {
     const B = this.b, r = Math.random, dt = this.dt || 1 / 60, L = s.local(f), c = s.local({ x: f.cx, z: f.cz }), lead = c.lz - 1.35, cv = hypot(f.vx, f.vz), ang = atan2(c.lx, c.lz), tta = L.lz / max(4, b.v);
-    if (!this.pl) { const bad = B.lado && f.side === B.lado ? .35 : 0; this.pl = { c: r() < clamp((B.mal + .02 + b.se / 100 * .36) * this.k * .75 + bad, .02, .7), t: .22 + r() * .16, d: .1 + r() * .1, err: r() < .12, muerta: 0 }; }
-    const p = this.pl, eng = c.lz > .4 && abs(ang) < 1.25 && lead < 2.8, cerca = L.lz > 0 && L.lz < 4.5;
+    if (!this.pl) { const bad = B.lado && f.side === B.lado ? .28 : 0; this.pl = { c: r() < clamp((B.mal + .02 + b.se / 100 * .36) * this.k * .75 + bad, .02, .7), t: .22 + r() * .16, d: .1 + r() * .1, err: r() < .12, muerta: 0 }; }
+    const p = this.pl, eng = c.lz > .4 && abs(ang) < 1.3 && lead < 3.2, cerca = L.lz > 0 && L.lz < 4.5;
     if (cerca && cv < .45) { p.muerta += dt; if (!p.c && p.muerta > .3 && r() < dt * (1.4 + b.se / 50) * this.k) p.c = true; }
     if (p.c && eng && cv > 2.4 && lead > 0 && lead < 1.3 && tta > p.t && r() < dt * 1.6) p.c = false;
-    const cuela = (!eng || lead > 2.4) && L.lz > .3 && L.d < 6.5 && abs(atan2(L.lx, L.lz)) < .95;
+    if (p.c && b.sig && lead > -.3 && lead < 1.7 && cv > 1.2 && tta > p.t && r() < dt * (2.6 - B.mal * 4)) p.c = false; // bien templado, la tela manda
+    const cuela = (!eng || lead > 2.9) && L.lz > .3 && L.d < 6.5 && abs(atan2(L.lx, L.lz)) < .95;
     b.mira = (p.c && tta < 1.05 && L.lz > 0) || (cuela && L.lz < 4);
     if ((p.c && tta < p.t && L.lz > 0) || cuela) { const d = (sign(L.lx) || 1) * (p.err ? -1 : 1); I.turn = cuela && tta > .3 ? clamp(atan2(L.lx, L.lz) * 3, -1, 1) : d; if (tta < p.d + (cuela ? .08 : 0) && L.lz > .2) I[d > 0 ? 'tossR' : 'tossL'] = true; return; }
     if (eng) { I.turn = clamp(ang * 3.6, -1, 1); I.sigue = true; if (lead < -.1 && c.lz > .3 && abs(c.lx) < .8 && r() < dt * 3 * this.k) I[c.lx > 0 ? 'tossR' : 'tossL'] = true; }

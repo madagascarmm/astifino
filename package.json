@@ -1,6 +1,6 @@
 {
   "name": "astifino",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "private": true,
   "type": "module",
   "description": "Juego 3D de navegador: una corrida de toros completa en la que eres el toro o el torero, solo o con un amigo.",
