@@ -4,6 +4,8 @@
 
 **https://madagascarmm.github.io/astifino/**
 
+Si en tu cole o trabajo tienen GitHub bloqueado: **https://astifino-toros.netlify.app/**
+
 Una corrida de toros completa en 3D en la que eliges bando: el toro o el torero. Se juega en el navegador, en el ordenador o en el móvil, solo o con un amigo, sin instalar nada.
 
 ## Formas de jugar
