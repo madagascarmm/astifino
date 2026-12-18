@@ -90,8 +90,9 @@ export class Sim {
     if (this.pic && this.pic.st === 'stand') { const a = this.local(f), c = this.local(this.pic); const ang = L => Math.abs(Math.atan2(L.lx, L.lz)); if (ang(c) < ang(a) - .15) return this.pic; } return f; }
   bullStep(dt, I) {
     const b = this.bull, fz = .72 + .28 * b.fz / 100; b.t += dt; b.tcd = Math.max(0, b.tcd - dt);
-    if (b.toss > 0) b.toss = Math.max(0, b.toss - dt);
-    if ((I.tossL || I.tossR) && b.tcd <= 0 && b.st !== 'stun' && !this.kill) { b.toss = .34; b.tcd = .6; b.tside = I.tossR ? 1 : -1; b.al = Math.max(0, b.al - 3); this.stats.derrotes++; this.emit('derrote'); }
+    if (b.toss > 0) b.toss = Math.max(0, b.toss - dt); else b.gana = 0;
+    b.hum = !!(I.hum && !this.kill && (b.st === 'charge' || b.st === 'free' || b.st === 'brake' || b.st === 'recover')); if (b.hum) b.humT = this.time; // humillar: la cara por el suelo
+    if ((I.tossL || I.tossR) && b.tcd <= 0 && b.st !== 'stun' && !this.kill) { b.gana = this.time - (b.humT || -9) < .35 ? 1 : 0; b.toss = .34; b.tcd = .6; b.tside = I.tossR ? 1 : -1; b.al = Math.max(0, b.al - 3); this.stats.derrotes++; this.emit('derrote'); }
     let turn = 0, tv = 0, acc = 7;
     const busy = this.kill;
     if (busy) { b.st = 'free'; b.v *= Math.exp(-6 * dt); b.al = Math.min(100, b.al + 10 * dt); const a = Math.atan2(this.foe.x - b.x, this.foe.z - b.z); b.h += clamp(wrap(a - b.h), -2 * dt, 2 * dt); }
@@ -117,6 +118,7 @@ export class Sim {
       const tg = this.foe;
       this.eng = 0; if (this.manual && (tg.st === 'pass' || tg.st === 'cite')) { const c = this.local({ x: tg.cx, z: tg.cz }), lead = c.lz - 1.35; this.eng = c.lz > .5 && Math.abs(c.lx) < 1.4 + Math.max(0, lead) * .3 && lead > -.4 && lead < 3.2 ? 1 : 0; this.lead = lead; }
       b.sig = 0; if (this.manual && this.eng && (this.hb || I.sigue) && this.local(tg).d < 6.5) { const cs = Math.hypot(tg.vx, tg.vz), lo = (this.hb ? 4.1 : 2.9) * this.sVel * (1 + this.rec * .04); tv = Math.max(lo, Math.min(tv, cs * .95 + (this.hb ? 2.4 : 1.3) + Math.max(0, this.lead - .4) * 1.6)); acc = 24; turn *= this.hb ? 1.4 * (1 + this.fij * .07) : 2 * (1 + this.fij * .05); b.sig = 1; }
+      if (b.hum) { tv *= .93; turn *= 1.2; if (b.sig) b.br = Math.min(100, b.br + 2.6 * dt); } // humillando sigue mejor la tela y gana bravura, pero va algo más despacio
       if (tg.st === 'pass' || tg.st === 'cite' || tg.st === 'zafa') { const dx = tg.cx - b.x, dz = tg.cz - b.z, d = Math.hypot(dx, dz), e = wrap(Math.atan2(dx, dz) - b.h); if (d < 9 && d > .8 && Math.abs(e) < 1.1) { const p = rad(40) * (1 - .85 * b.se / 100) * (this.gust ? .3 : 1) * (this.ht ? (this.manual ? (this.eng ? .55 + .75 * clamp(Math.hypot(tg.vx, tg.vz) / 2.5, 0, 1) : .25) : tg.go ? .6 + .65 * tg.tem : .85) * this.suerte().tira * (1 + this.up.tem * .05) : 1); this.pull = clamp(e * 3, -p, p); b.h += this.pull * dt; } else this.pull = 0; } else this.pull = 0;
       if (I.brake && b.t > .15) { b.st = 'brake'; b.t = 0; b.al = Math.max(0, b.al - 6); this.emit('freno'); }
       else if (b.t > (b.sig ? 6 : 2.7) * (1 + this.rec * .08) || (b.passed && this.time - b.passed > (b.sig ? 1.4 : .42) * (1 + this.rec * .2)) || (b.t > .5 && b.v < 1)) { b.st = 'recover'; b.t = 0; b.sig = 0; }
@@ -140,10 +142,10 @@ export class Sim {
   cuerpos() { const f = this.foe, n = this.ban, L = []; if (!this.kill && ['cite', 'walk', 'settle', 'zafa', 'desplante', 'pass', 'stumble'].includes(f.st)) L.push(f); if (n && ['mano', 'cite', 'run', 'away'].includes(n.st)) L.push(n); return L; }
   lejos(x0, z0, dt) { const b = this.bull, M = 3.3; for (const p of this.cuerpos()) { const hx = b.x + Math.sin(b.h) * 1.25 - p.x, hz = b.z + Math.cos(b.h) * 1.25 - p.z, d = Math.hypot(hx, hz) || 1; if (d >= M) continue; const nx = hx / d, nz = hz / d, mv = (b.x - x0) * nx + (b.z - z0) * nz; if (mv < 0) { b.x -= nx * mv; b.z -= nz * mv; if (b.v > 0) b.v *= Math.exp(-8 * dt); b.cerca = 1; } } }
   hitTest(p) { // ¿lo tienen los pitones?
-    const b = this.bull, L = this.local(p); L.act = b.toss > .05 && b.toss < .31; const w = .38 + (L.act && Math.sign(L.lx) === b.tside ? (this.ht ? (this.hb ? .34 : .44) : .46) : 0);
-    L.hit = L.lz > .4 && L.lz < 2.05 && Math.abs(L.lx) < w && (b.st === 'charge' || b.st === 'brake' || b.st === 'recover') && (b.v > 4 || L.act); return L;
+    const b = this.bull, L = this.local(p); L.act = b.toss > .05 && b.toss < .31; const w = .38 + (L.act && Math.sign(L.lx) === b.tside ? (this.ht ? (this.hb ? .34 : .44) : .46) + (b.gana ? .2 : 0) : 0);
+    L.hit = L.lz > .4 && L.lz < (L.act && b.gana ? 2.3 : 2.05) && Math.abs(L.lx) < w && (b.st === 'charge' || b.st === 'brake' || b.st === 'recover') && (b.v > 4 || L.act); return L;
   }
-  throwMan(p, L) { const b = this.bull; p.st = 'air'; p.t = 0; p.y = .4; p.vy = 6.4 + b.v * .12; const k = b.toss > 0 ? b.tside : Math.sign(L.lx) || 1; p.ax = Math.sin(b.h) * (2 + b.v * .22) - Math.cos(b.h) * k * 1.8; p.az = Math.cos(b.h) * (2 + b.v * .22) + Math.sin(b.h) * k * 1.8; p.spin = 0; p.spinV = 7 + this.rnd() * 4; this.hitStop = .16; }
+  throwMan(p, L) { const b = this.bull; p.st = 'air'; p.t = 0; p.y = .4; p.vy = (6.4 + b.v * .12) * (b.gana ? 1.18 : 1); const k = b.toss > 0 ? b.tside : Math.sign(L.lx) || 1; p.ax = Math.sin(b.h) * (2 + b.v * .22) - Math.cos(b.h) * k * 1.8; p.az = Math.cos(b.h) * (2 + b.v * .22) + Math.sin(b.h) * k * 1.8; p.spin = 0; p.spinV = 7 + this.rnd() * 4; this.hitStop = .16; }
   airStep(p, dt) { p.vy -= 13 * dt; p.y += p.vy * dt; p.x += p.ax * dt; p.z += p.az * dt; p.spin += p.spinV * dt; const r = Math.hypot(p.x, p.z); if (r > R - .6 && !p.over) { p.x *= (R - .6) / r; p.z *= (R - .6) / r; } if (p.y <= 0 && p.vy < 0) { p.y = 0; p.st = 'down'; p.t = 0; this.emit('suelo', { x: p.x, z: p.z }); } }
   // ---------- torero ----------
   pickGoal(near) {

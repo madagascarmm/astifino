@@ -52,6 +52,7 @@ Cada una pide algo: las de cerca (gaonera, manoletina, bernadina) sólo cuentan 
 | Corregir la embestida | A y D | Stick izquierdo |
 | Derrotar a izquierda y derecha | Q y E, o clic izquierdo y derecho | LB y RB |
 | Frenar en seco y revolverte | Mayús | B |
+| Humillar: la cara por el suelo | Mantener X | Mantener X |
 
 ## Controles del torero
 
@@ -62,12 +63,15 @@ Cada una pide algo: las de cerca (gaonera, manoletina, bernadina) sólo cuentan 
 | Cambiar de mano | Clic derecho, Q o E | LB y RB |
 | Citar, rematar al pasar el toro, clavar, entrar a matar | Espacio o clic izquierdo | A |
 | Elegir suerte | Del 1 al 0 | Cruceta |
+| Agacharte y torear por bajo | Mantener X | Mantener LT |
 | Adornarte, amagar con la espada | V o clic derecho | X |
 | Coger la espada | R | Y |
 
 Se torea como en la realidad: pon la tela delante de la cara del toro y llévala hacia atrás por tu lado, sin que la alcance y sin dejarla demasiado lejos. Si prefieres el modo antiguo, en el que basta con pulsar Espacio en el momento justo, cámbialo en Ajustes, en «Forma de torear».
 
 El toro solo llega al cuerpo embistiendo: andando no puede arrimarse.
+
+**Agacharse.** El torero agachado lleva la tela baja: el toro humilla y la sigue mejor, el pase sale «por bajo», vale más y le quita sentido al toro. A cambio, agachado casi no puedes moverte. El toro, si humilla al embestir, sigue mejor la tela y gana bravura, aunque va algo más despacio; y si derrota justo después de humillar, el pitonazo llega más lejos y lanza más alto.
 
 Para los dos: C cambia de cámara, F pone pantalla completa y Esc para la corrida. En el móvil aparecen los botones en pantalla. Los controles para dos en un teclado salen en el menú «Con un amigo».
 

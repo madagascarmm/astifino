@@ -44,7 +44,7 @@ export const LOTE = [
   { id: 'catedral', name: 'Catedral', coat: 'nubarron', kg: 623, pelo: 'Cárdeno oscuro', vel: 1.07, giro: 1.02, fza: 1.35, sen: 22, mal: .2, lado: -1, pronto: .35, manso: 0, txt: 'Seiscientos kilos, dos puñales y buena memoria.' },
 ];
 export const SUITS = [['Grana', 0xa3202f], ['Purísima', 0x2f78b8], ['Botella', 0x1f6b4a], ['Nazareno', 0x6d3596], ['Tabaco', 0x8a5a2c], ['Rosa', 0xd9547f], ['Blanco', 0xf0e6d2], ['Catafalco', 0x26222a]];
-export const zeroJ = () => ({ mx: 0, my: 0, cape: 1, go: false, alt: false, sue: -1, run: false, sword: false, ox: .9, oy: .35 });
+export const zeroJ = () => ({ mx: 0, my: 0, cape: 1, go: false, alt: false, sue: -1, run: false, sword: false, ox: .9, oy: .35, aga: false });
 
 export const humano = {
   yo() { return this.tercio === 2 && this.ban && this.ban.st !== 'gone' ? this.ban : this.foe; },
@@ -53,7 +53,7 @@ export const humano = {
   hMove(p, dt, J, v) { const s = sin(p.view), c = cos(p.view); let x = s * J.my - c * J.mx, z = c * J.my + s * J.mx; const d = hypot(x, z); if (d > 1) { x /= d; z /= d; } p.x += x * v * dt; p.z += z * v * dt; const r = hypot(p.x, p.z), m = R - .85; if (r > m) { p.x *= m / r; p.z *= m / r; } p.mv = min(1, d) * v; return atan2(x, z); },
   hLook(p, dt, d) { const to = atan2(this.bull.x - p.x, this.bull.z - p.z); if (!(this.manual && p.st === 'pass')) p.view = wrap(p.view + wrap(to - p.view) * (1 - exp(-dt * (d < 2.6 ? 1.5 : this.manual && p.st === 'settle' ? 3 : 5.5)))); return to; },
   hStep(dt, J) {
-    const f = this.foe, b = this.bull, L = this.local(f), S = this.suerte(); f.t += dt; f.mv = 0; f.pose = 'stand'; f.rod = !!(S.rodillas && (f.st === 'cite' || f.st === 'pass' || f.st === 'settle')); if (f.rod) { J.mx = J.my = 0; J.run = false; } /* de rodillas no te mueves */ f.inv = max(0, (f.inv || 0) - dt); const to = this.hLook(f, dt, L.d);
+    const f = this.foe, b = this.bull, L = this.local(f), S = this.suerte(); f.t += dt; f.mv = 0; f.pose = 'stand'; f.rod = !!(S.rodillas && (f.st === 'cite' || f.st === 'pass' || f.st === 'settle')); if (f.rod) { J.mx = J.my = 0; J.run = false; } /* de rodillas no te mueves */ f.aga = !!(J.aga && !f.rod && (f.st === 'cite' || f.st === 'pass' || f.st === 'settle')); if (f.aga) { J.mx *= .35; J.my *= .35; J.run = false; } /* agachado: toreas por bajo, pero casi no te mueves */ f.inv = max(0, (f.inv || 0) - dt); const to = this.hLook(f, dt, L.d);
     f.cape += clamp(clamp(J.cape, -1, 1) - f.cape, -6.5 * dt, 6.5 * dt); f.side = f.cape > 0 ? -1 : 1; f.rch = abs(f.cape) * S.r; if (this.manual) { if (f.st !== 'pass') f.mano = J.cape >= 0 ? 1 : -1; f.side = -(f.mano || 1); } if (J.sue >= 0 && f.st !== 'pass') f.sue = J.sue;
     const mov = abs(J.mx) + abs(J.my) > .15, turnTo = (a, r = 9) => { f.h += clamp(wrap(a - f.h), -r * dt, r * dt); }, pies = this.f.foot + (this.up.pie || 0) * .13 + (this.hb ? .7 : 0);
     const threat = b.st === 'charge' && L.lz > .6 && (this.manual ? L.lz < 9.5 && abs(L.lx) < 2.6 + L.lz * .3 : L.lz < 13 && abs(L.lx) < 1.3 + L.lz * .3);
@@ -90,6 +90,8 @@ export const humano = {
     if (L.lz < -2.1 || (f.crossed && b.st !== 'charge' && L.d > 1.6) || f.t > 3.5) this.hFinish(S);
   },
   // lo que hace cada suerte además de puntuar
+  // pase dado agachado: el toro humilla, le pudes y el tendido lo agradece
+  bajo(n, q) { const f = this.foe, b = this.bull; if (!(f.ba > .3 || (f.aga && f.st === 'settle'))) return n; this.faena += 1.2 * q; this.pub += 1.5 * q; b.se = max(0, b.se - .9); this.stats.bajos = (this.stats.bajos || 0) + 1; return /^(Verónica|Derechazo|Natural)$/.test(n) ? n + ' por bajo' : n; },
   adorna(S, q) { const b = this.bull; if (S.domina) b.se = max(0, b.se - S.domina); if (S.adorno) { this.stats.adornos++; this.pub += 2.2 * q; } if (S.rodillas) this.pub += 5; },
   hFinish(S) {
     const f = this.foe, b = this.bull; f.st = 'settle'; f.t = 0; if (!f.crossed) return; if (f.minL > 2.4) { this.emit('falso'); return; }
@@ -100,15 +102,15 @@ export const humano = {
     if (!vale(S, near, f.steps) && !S.rem) S = SUERTES[f.capote ? 'capote' : 'muleta'][0];
     let q = (.5 + near * .72) * (.4 + .68 * f.tem) * S.p * (1 + min(5, this.link - 1) * .11) * (S.pasos ? 1 : 1 - min(.45, f.steps * .5)) * (1 - min(.5, same * .22)) * (S.quieto ? 1.12 : 1); this.adorna(S, q); if (S.rem) { q *= this.link > 2 ? 1.1 + this.link * .13 : .75; this.stats.remates++; } if (f.tem > .78) this.stats.templados++; if (!f.capote && f.side > 0) this.stats.naturales++;
     this.faena += (this.hb ? 5 : 4.5) * q * (1 + (this.up.val || 0) * .06) * (f.capote ? .55 : 1) * (this.hb ? 1.7 : 1); this.pub += 4.2 * q; b.se = min(100, b.se + (this.hb ? 1.2 : 1.1 * this.ap) + (f.tem < .35 ? 2 : 0)); this.stats.best = max(this.stats.best || 0, q);
-    const n = f.desp ? 'Arrucina' : S.n2 && f.side > 0 ? S.n2 : S.n; this.emit('pase', { tipo: n, q, link: this.link, tem: f.tem, pasos: f.steps }); if (S.rem) this.link = 0;
+    const n = this.bajo(f.desp ? 'Arrucina' : S.n2 && f.side > 0 ? S.n2 : S.n, q); this.emit('pase', { tipo: n, q, link: this.link, tem: f.tem, pasos: f.steps }); if (S.rem) this.link = 0;
   },
   // ---------- toreo con la tela en la mano ----------
-  hBeginM(L) { const f = this.foe; Object.assign(f, { st: 'pass', t: 0, crossed: false, shoved: false, minL: 9, steps: 0, desp: f.st === 'desplante', h0: this.bull.h, tw: 0, tq: 0, lejos: 0, cerca0: 0, eng: 0, te: -9, rem: false, tr: 0, run0: L.d, go: true, tem: 0, live: 0, sue0: f.sue || 0 }); },
+  hBeginM(L) { const f = this.foe; Object.assign(f, { st: 'pass', t: 0, crossed: false, shoved: false, minL: 9, steps: 0, desp: f.st === 'desplante', h0: this.bull.h, tw: 0, tq: 0, lejos: 0, cerca0: 0, eng: 0, te: -9, rem: false, tr: 0, run0: L.d, go: true, tem: 0, live: 0, sue0: f.sue || 0, ba: 0 }); },
   hPassM(dt, J, L, turnTo, to, pies, mov) {
     const f = this.foe, b = this.bull; f.pose = 'pass'; const rx = -cos(b.h), rz = sin(b.h), run = J.run && mov;
     if (mov) { const x0 = f.x, z0 = f.z; this.hMove(f, dt, run ? J : { mx: J.mx, my: J.my * .4 }, run ? 4.7 : pies); f.steps += hypot(f.x - x0, f.z - z0); if (run) { f.pose = 'run'; f.steps += dt * 2; } else f.mv *= .6; }
     const c = this.local({ x: f.cx, z: f.cz }), lead = c.lz - 1.35;
-    const win = L.lz > .55; // hasta que los pitones dejan atrás al torero
+    const win = L.lz > .55; if (f.aga && b.st === 'charge' && L.lz < 3.5) f.ba = (f.ba || 0) + dt; // hasta que los pitones dejan atrás al torero
     if (b.st === 'charge' && L.lz < 4.4 && win) { let s = lead < -.5 ? 0 : lead < -.2 ? (lead + .5) * 3.3 : lead <= 1.35 ? 1 : max(0, 1 - (lead - 1.35) / 1.35); if (abs(c.lx) > 1.5) s *= .5; f.tw += dt; f.tq += s * dt; if (lead > 1.35) f.lejos += dt; else if (lead < -.2) f.cerca0 += dt; f.live = s; } else f.live *= exp(-6 * dt);
     if (b.st === 'charge' && win && b.v > 3 && c.lz > .3 && abs(c.lx) < .7 && (lead < -.45 || (b.toss > .05 && lead < .25 && (sign(c.lx) || 1) === b.tside)) && f.t - f.te > .7) { f.te = f.t; f.eng++; this.stats.enganchones++; b.se = min(100, b.se + 2.5); this.emit('enganchon'); if (abs(L.lx) < 1.05 && L.lz > 0 && L.lz < 2.6 && this.rnd() < (this.hb ? .4 : .5) && !f.inv) { b.toss = .34; b.tside = sign(L.lx) || 1; const H = this.hitTest(f); return this.gore(H); } }
     if (!f.crossed) { turnTo(atan2(-sin(b.h) * .55 + rx * f.side, -cos(b.h) * .55 + rz * f.side), 7); if (L.lz < 0) { f.crossed = true; f.minL = abs(L.lx); b.passed = b.passed || this.time; } }
@@ -128,7 +130,7 @@ export const humano = {
     let q = (.3 + .7 * tem) * (.55 + .5 * mando) * (.5 + .72 * near) * S.p * (1 + min(5, this.link - 1) * .11) * (S.pasos ? 1 : 1 - min(.45, f.steps * .5)) * (1 - min(.4, max(0, same - 1) * .14)) * (f.eng ? .45 : 1) * (S.quieto ? 1.12 : 1); this.adorna(S, q); if (f.rem) { q *= this.link > 2 ? 1.1 + this.link * .13 : .75; this.stats.remates++; }
     this.faena += (this.hb ? 5 : 4.6) * q * (1 + (this.up.val || 0) * .06) * (f.capote ? .55 : 1) * (this.hb ? 1.7 : 1); this.pub += 4.2 * q; b.se = min(100, b.se + (this.hb ? 1.2 : 1.1 * this.ap) + (tem < .35 ? 2 : 0)); this.stats.best = max(this.stats.best || 0, q);
     if (tem > .78 && !f.eng) this.stats.templados++; if (!f.capote && f.side > 0) this.stats.naturales++; f.tem = tem;
-    this.emit('temple', { q: f.eng ? .1 : tem, pronto: f.lejos > f.cerca0, man: 1 }); this.emit('pase', { tipo: n, q, link: this.link, tem, pasos: f.steps, mando }); if (f.rem) this.link = 0;
+    this.emit('temple', { q: f.eng ? .1 : tem, pronto: f.lejos > f.cerca0, man: 1 }); this.emit('pase', { tipo: this.bajo(n, q), q, link: this.link, tem, pasos: f.steps, mando }); if (f.rem) this.link = 0;
   },
   hBan(dt, J) { // banderillas: las pones tú
     const n = this.ban, b = this.bull, L = this.hitTest(n); n.t += dt; n.mv = 0; const to = this.hLook(n, dt, L.d), mov = abs(J.mx) + abs(J.my) > .15; if (mov) this.hMove(n, dt, J, J.run ? 5.9 : 4.3); n.h += clamp(wrap(to - n.h), -9 * dt, 9 * dt); n.pose = n.mv > 1 ? 'banrun' : 'ban';
@@ -169,7 +171,7 @@ export class Toro {
     const p = this.pl, eng = c.lz > .4 && abs(ang) < 1.3 && lead < 3.2, cerca = L.lz > 0 && L.lz < 4.5;
     if (cerca && cv < .45) { p.muerta += dt; if (!p.c && p.muerta > .3 && r() < dt * (1.4 + b.se / 50) * this.k) p.c = true; }
     if (p.c && eng && cv > 2.4 && lead > 0 && lead < 1.3 && tta > p.t && r() < dt * 1.6) p.c = false;
-    if (p.c && b.sig && lead > -.3 && lead < 1.7 && cv > 1.2 && tta > p.t && r() < dt * (2.6 - (B.mal || 0) * 4) * (1 + (B.fij || 0) * .2)) p.c = false; // bien templado, la tela manda
+    if (p.c && b.sig && lead > -.3 && lead < 1.7 && cv > 1.2 && tta > p.t && r() < dt * (2.6 - (B.mal || 0) * 4) * (1 + (B.fij || 0) * .2) * (f.aga ? 1.7 : 1)) p.c = false; // bien templado, la tela manda
     const cuela = (!eng || lead > 2.9) && L.lz > .3 && L.d < 6.5 && abs(atan2(L.lx, L.lz)) < .95;
     b.mira = (p.c && tta < 1.05 && L.lz > 0) || (cuela && L.lz < 4);
     if ((p.c && tta < p.t && L.lz > 0) || cuela) { const d = (sign(L.lx) || 1) * (p.err ? -1 : 1); I.turn = cuela && tta > .3 ? clamp(atan2(L.lx, L.lz) * 3, -1, 1) : d; if (tta < p.d + (cuela ? .08 : 0) && L.lz > .2) I[d > 0 ? 'tossR' : 'tossL'] = true; return; }
