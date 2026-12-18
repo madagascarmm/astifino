@@ -8,7 +8,7 @@ Una corrida de toros completa en 3D en la que eliges bando: el toro o el torero.
 
 ## Formas de jugar
 
-- **Temporada:** seis tardes contra seis toreros si eres el toro, o contra seis toros si eres el torero, con mejoras entre tarde y tarde.
+- **Historia:** una para el toro (de la dehesa a la Monumental) y otra para el torero (de maletilla a figura). Cada una tiene 5 capítulos y 30 niveles con tres estrellas que ganar, de día, al atardecer, de noche y con lluvia o viento.
 - **Una tarde suelta:** eliges rival, plaza, viento y dificultad.
 - **Con un amigo:** uno hace de toro y el otro de torero.
   - *Por internet:* uno crea la sala y le manda el enlace (o el código de cinco letras) al otro.
@@ -32,11 +32,16 @@ Una corrida de toros completa en 3D en la que eliges bando: el toro o el torero.
 | Acción | Teclado y ratón | Mando |
 |---|---|---|
 | Andar / correr | W A S D o flechas / Mayús | Stick izquierdo / B |
-| Llevar la tela a un lado | Ratón, o Q y E | Stick derecho, o LB y RB |
-| Citar y dar el pase, clavar, entrar a matar | Espacio o clic izquierdo | A |
+| Llevar la tela | Ratón: va donde apuntes (en el móvil, arrastra el dedo) | Stick derecho |
+| Cambiar de mano | Clic derecho, Q o E | LB y RB |
+| Citar, rematar al pasar el toro, clavar, entrar a matar | Espacio o clic izquierdo | A |
 | Elegir suerte | 1, 2, 3 y 4 | Cruceta |
 | Adornarte, amagar con la espada | V o clic derecho | X |
 | Coger la espada | R | Y |
+
+Se torea como en la realidad: pon la tela delante de la cara del toro y llévala hacia atrás por tu lado, sin que la alcance y sin dejarla demasiado lejos. Si prefieres el modo antiguo, en el que basta con pulsar Espacio en el momento justo, cámbialo en Ajustes, en «Forma de torear».
+
+El toro solo llega al cuerpo embistiendo: andando no puede arrimarse.
 
 Para los dos: C cambia de cámara, F pone pantalla completa y Esc para la corrida. En el móvil aparecen los botones en pantalla. Los controles para dos en un teclado salen en el menú «Con un amigo».
 
@@ -45,6 +50,7 @@ Para los dos: C cambia de cámara, F pone pantalla completa y Esc para la corrid
 - `index.html`: página y estilos.
 - `src/sim.js`: la lógica de la lidia, sin gráficos.
 - `src/torero.js`: el torero manejado por una persona y el toro manejado por la máquina.
+- `src/historia.js`: las dos historias, sus niveles y sus objetivos.
 - `src/net.js`: las partidas por internet. Van de navegador a navegador (WebRTC) y [PeerJS](https://peerjs.com) solo presenta a los dos jugadores.
 - `src/models.js` y `src/world.js`: toro, toreros, telas y plaza, todo generado por código.
 - `src/audio.js`: sonido y música, sintetizados al vuelo.

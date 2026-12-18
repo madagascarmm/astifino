@@ -1,12 +1,12 @@
 {
   "name": "astifino",
-  "version": "2.1.0",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
   "description": "Juego 3D de navegador: una corrida de toros completa en la que eres el toro o el torero, solo o con un amigo.",
   "scripts": {
     "build": "esbuild src/main.js --bundle --minify --target=es2020 --outfile=juego.js",
-    "bots": "node test/bots.mjs && node test/torero.mjs && node test/pegado.mjs"
+    "bots": "node test/bots.mjs && node test/torero.mjs && node test/pegado.mjs && node test/manual.mjs 10 && node test/dos.mjs"
   },
   "dependencies": {
     "peerjs": "1.5.5",

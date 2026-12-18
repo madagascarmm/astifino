@@ -125,18 +125,34 @@ export function makeHorse() {
   return { root, body, legs, man, lance, neck: nk, ph: 0 };
 }
 // ---------- tela (verlet) ----------
+// Tela pesada: estructura, cizalla y flexión, rozamiento con el aire según la cara que lo empuja y un ruedo de vuelo con más peso.
+// La muleta va cosida a un palo (borde de arriba rígido). El capote lo sujetan las dos manos y el resto cuelga y vuela.
 export class Cloth {
-  constructor(w, h, c1, c2, nx = 13, ny = 10) {
-    Object.assign(this, { w, h, nx, ny }); const n = nx * ny; this.p = new Float32Array(n * 3); this.q = new Float32Array(n * 3); const g = this.g = new T.PlaneGeometry(1, 1, nx - 1, ny - 1); this.dx = w / (nx - 1); this.dy = h / (ny - 1);
-    const mk = (c, side) => rim(new T.MeshStandardMaterial({ color: c, roughness: .72, side, shadowSide: T.DoubleSide }), 0xffc8a0, .18); this.m1 = mk(c1, T.FrontSide); this.m2 = mk(c2, T.BackSide); this.obj = new T.Group(); const a = new T.Mesh(g, this.m1), b = new T.Mesh(g, this.m2); a.castShadow = true; a.frustumCulled = b.frustumCulled = false; a.receiveShadow = b.receiveShadow = true; this.obj.add(a, b); this.first = true;
+  constructor(w, h, c1, c2, nx = 13, ny = 10, o = {}) {
+    Object.assign(this, { w, h, nx, ny, rod: !!o.rod, drag: o.drag || 2.4 }); const n = nx * ny; this.p = new Float32Array(n * 3); this.q = new Float32Array(n * 3); this.im = new Float32Array(n); const g = this.g = new T.PlaneGeometry(1, 1, nx - 1, ny - 1); this.dx = w / (nx - 1); this.dy = h / (ny - 1); this.dd = Math.hypot(this.dx, this.dy);
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) this.im[j * nx + i] = j === ny - 1 ? 1 / (o.hem || 1.8) : 1;
+    const C = this.C = []; const add = (a, b, L, k) => C.push(a, b, L, k);
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const k = j * nx + i; if (i < nx - 1) add(k, k + 1, this.dx, 1); if (j < ny - 1) add(k, k + nx, this.dy, 1); if (i < nx - 1 && j < ny - 1) { add(k, k + nx + 1, this.dd, .7); add(k + 1, k + nx, this.dd, .7); } if (i < nx - 2) add(k, k + 2, this.dx * 2, o.bend || .22); if (j < ny - 2) add(k, k + nx * 2, this.dy * 2, o.bend || .22); }
+    this.Ca = new Float32Array(C);
+    const mk = (c, side) => rim(new T.MeshStandardMaterial({ color: c, roughness: .72, side, shadowSide: T.DoubleSide }), 0xffc8a0, .18); this.m1 = mk(c1, T.FrontSide); this.m2 = mk(c2, T.BackSide); this.obj = new T.Group(); const a = new T.Mesh(g, this.m1), b = new T.Mesh(g, this.m2); a.castShadow = true; a.frustumCulled = b.frustumCulled = false; a.receiveShadow = b.receiveShadow = true; this.obj.add(a, b); this.first = true; this.pa = V(); this.pb = V(); this.pin = [];
   }
-  step(dt, A, B, wind, cols) { // A y B: extremos del estaquillador
-    const { p, q, nx, ny, dx, dy } = this, n = nx * ny; if (this.first) { this.first = false; for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const k = (j * nx + i) * 3, t = i / (nx - 1); p[k] = q[k] = A.x + (B.x - A.x) * t; p[k + 1] = q[k + 1] = A.y + (B.y - A.y) * t - j * dy; p[k + 2] = q[k + 2] = A.z + (B.z - A.z) * t; } }
-    const h = min(dt, .033), N = 2; for (let it = 0; it < N; it++) { const s = h / N, s2 = s * s; for (let i = nx; i < n; i++) { const k = i * 3, f = .6 + hash(i, 1, 2) * .8; for (let c = 0; c < 3; c++) { const v = (p[k + c] - q[k + c]) * .982; q[k + c] = p[k + c]; p[k + c] += v + (c === 1 ? -11 : 0) * s2 + (c === 0 ? wind.x : c === 2 ? wind.z : wind.y) * f * s2; } }
-      for (let i = 0; i < nx; i++) { const k = i * 3, t = i / (nx - 1); q[k] = p[k] = A.x + (B.x - A.x) * t; q[k + 1] = p[k + 1] = A.y + (B.y - A.y) * t - sin(t * PI) * .03; q[k + 2] = p[k + 2] = A.z + (B.z - A.z) * t; }
-      const con = (a, b, L) => { const x = p[b] - p[a], y = p[b + 1] - p[a + 1], z = p[b + 2] - p[a + 2], d = sqrt(x * x + y * y + z * z) || 1e-6, e = (d - L) / d, wa = a < nx * 3 ? 0 : b < nx * 3 ? 1 : .5, wb = b < nx * 3 ? 0 : a < nx * 3 ? 1 : .5; p[a] += x * e * wa; p[a + 1] += y * e * wa; p[a + 2] += z * e * wa; p[b] -= x * e * wb; p[b + 1] -= y * e * wb; p[b + 2] -= z * e * wb; };
-      for (let r = 0; r < 4; r++) { for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const k = (j * nx + i) * 3; if (i < nx - 1 && j) con(k, k + 3, dx); if (j < ny - 1) con(k, k + nx * 3, dy); } for (const c of cols) for (let i = nx; i < n; i++) { const k = i * 3, x = p[k] - c.x, y = p[k + 1] - c.y, z = p[k + 2] - c.z, d = sqrt(x * x + y * y + z * z); if (d < c.r) { const e = c.r / (d || 1); p[k] = c.x + x * e; p[k + 1] = c.y + y * e; p[k + 2] = c.z + z * e; } } }
-      for (let i = nx; i < n; i++) if (p[i * 3 + 1] < .025) { p[i * 3 + 1] = .025; q[i * 3] += (p[i * 3] - q[i * 3]) * .5; q[i * 3 + 2] += (p[i * 3 + 2] - q[i * 3 + 2]) * .5; } }
-    this.g.attributes.position.array.set(p); this.g.attributes.position.needsUpdate = true; this.g.computeVertexNormals();
+  // A: la mano que sujeta (borde cerca del cuerpo). B: la otra punta del palo, o la otra mano del capote.
+  step(dt, A, B, wind, cols) {
+    const { p, q, nx, ny, dx, dy, im } = this, n = nx * ny, Ca = this.Ca;
+    if (this.first) { this.first = false; this.pa.copy(A); this.pb.copy(B); for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const k = (j * nx + i) * 3, t = i / (nx - 1); p[k] = q[k] = A.x + (B.x - A.x) * t; p[k + 1] = q[k + 1] = A.y + (B.y - A.y) * t - j * dy; p[k + 2] = q[k + 2] = A.z + (B.z - A.z) * t; } }
+    const h = min(dt, .033), N = 3, nm = this.g.attributes.normal ? this.g.attributes.normal.array : null, a0 = this.pa.clone(), b0 = this.pb.clone(), mid = this.rod ? 0 : Math.round((nx - 1) * .36);
+    for (let it = 0; it < N; it++) {
+      const s = h / N, s2 = s * s, u = (it + 1) / N, ax = a0.x + (A.x - a0.x) * u, ay = a0.y + (A.y - a0.y) * u, az = a0.z + (A.z - a0.z) * u, bx = b0.x + (B.x - b0.x) * u, by = b0.y + (B.y - b0.y) * u, bz = b0.z + (B.z - b0.z) * u;
+      for (let i = 0; i < n; i++) { if (i < nx && this.fijo(i, mid)) continue; const k = i * 3; let vx = (p[k] - q[k]) * .992, vy = (p[k + 1] - q[k + 1]) * .992, vz = (p[k + 2] - q[k + 2]) * .992; q[k] = p[k]; q[k + 1] = p[k + 1]; q[k + 2] = p[k + 2];
+        let fx = 0, fy = -9.8, fz = 0; if (nm) { const rx = vx / s - wind.x, ry = vy / s - wind.y, rz = vz / s - wind.z, Nx = nm[k], Ny = nm[k + 1], Nz = nm[k + 2], d = (rx * Nx + ry * Ny + rz * Nz) * this.drag * im[i]; fx -= Nx * d + rx * .08; fy -= Ny * d + ry * .08; fz -= Nz * d + rz * .08; }
+        p[k] += vx + fx * s2; p[k + 1] += vy + fy * s2; p[k + 2] += vz + fz * s2; }
+      // los agarres
+      for (let i = 0; i < nx; i++) { if (!this.fijo(i, mid)) continue; const k = i * 3; let t; if (this.rod) { t = i / (nx - 1); p[k] = ax + (bx - ax) * t; p[k + 1] = ay + (by - ay) * t; p[k + 2] = az + (bz - az) * t; } else if (i <= 1) { t = i / Math.max(1, mid); p[k] = ax + (bx - ax) * t; p[k + 1] = ay + (by - ay) * t; p[k + 2] = az + (bz - az) * t; } else { t = (i - mid) * dx; const L = Math.hypot(bx - ax, by - ay, bz - az) || 1; p[k] = bx + (bx - ax) / L * t; p[k + 1] = by + (by - ay) / L * t; p[k + 2] = bz + (bz - az) / L * t; } q[k] = p[k]; q[k + 1] = p[k + 1]; q[k + 2] = p[k + 2]; }
+      for (let r = 0; r < 5; r++) { for (let c = 0; c < Ca.length; c += 4) { const a = Ca[c] * 3, b = Ca[c + 1] * 3, ia = Ca[c] < nx && this.fijo(Ca[c], mid) ? 0 : im[Ca[c]], ib = Ca[c + 1] < nx && this.fijo(Ca[c + 1], mid) ? 0 : im[Ca[c + 1]], w = ia + ib; if (!w) continue; const x = p[b] - p[a], y = p[b + 1] - p[a + 1], z = p[b + 2] - p[a + 2], d = Math.sqrt(x * x + y * y + z * z) || 1e-6, e = (d - Ca[c + 2]) / d * Ca[c + 3] / w; p[a] += x * e * ia; p[a + 1] += y * e * ia; p[a + 2] += z * e * ia; p[b] -= x * e * ib; p[b + 1] -= y * e * ib; p[b + 2] -= z * e * ib; }
+        for (const c of cols) for (let i = nx; i < n; i++) { const k = i * 3, x = p[k] - c.x, y = p[k + 1] - c.y, z = p[k + 2] - c.z, d = Math.sqrt(x * x + y * y + z * z); if (d < c.r) { const e = c.r / (d || 1); p[k] = c.x + x * e; p[k + 1] = c.y + y * e; p[k + 2] = c.z + z * e; } } }
+      for (let i = nx; i < n; i++) if (p[i * 3 + 1] < .025) { p[i * 3 + 1] = .025; q[i * 3] += (p[i * 3] - q[i * 3]) * .6; q[i * 3 + 2] += (p[i * 3 + 2] - q[i * 3 + 2]) * .6; }
+    }
+    this.pa.copy(A); this.pb.copy(B); this.g.attributes.position.array.set(p); this.g.attributes.position.needsUpdate = true; this.g.computeVertexNormals();
   }
+  fijo(i, mid) { return this.rod || i <= 1 || i === mid || i === mid + 1; }
 }
